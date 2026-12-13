@@ -5,6 +5,8 @@
 
 Watchmaker v5.2 is a closed-form, zero-training suite of **25 symmetry-certified time-irreversibility observables** (`Sym100` / `SN_Inv_80`) paired with `GraphRadar_v3.4_DualPeakCap` and a strictly $\mathcal{T}$-even 4-scale Renormalization-Group 1D lift.
 
+> **Important — Use the Clock as a Whole:** Watchmaker v5.2 is designed to be evaluated as a complete, integrated clock rather than cherry-picking a single isolated gear. Do not pull out one gear and treat it as a standalone detector or biomarker—its diagnostic reliability comes from reading the full ensemble of symmetry-certified observables (`Sym100` / `SN_Inv_80`), `GraphRadar_v3.4_DualPeakCap`, and the 2D phase-plane response together.
+
 Every observable adheres to strict deterministic rails:
 - **Zero learned weights, zero training, zero waveform templates, zero histogram binning, zero RNG, and zero hard kinks.**
 - **Exact algebraic symmetries** verified to IEEE 754 double precision: $\mathcal{T}$-odd ($\le 10^{-14}$), $\mathbb{Z}_2$-even, spatial parity $\mathcal{P}$-even, and channel-permutation invariant ($S_N$-INV).
