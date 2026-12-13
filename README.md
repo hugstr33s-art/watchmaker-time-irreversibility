@@ -1,6 +1,9 @@
 # Watchmaker v5.2 — Zero-Training, Symmetry-Certified Time-Irreversibility Observables
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25155760.svg)](https://doi.org/10.5281/zenodo.25155760)
+
 **Authors:** Christopher Daniel Kelley & Soren  
+**Zenodo DOI:** `10.5281/zenodo.25155760` (v5.2.1: `10.5281/zenodo.25155761`)  
 **Dependencies:** `numpy`, `scipy` (pure Python, CPU-only, runs on any laptop)
 
 Watchmaker v5.2 is a closed-form, zero-training suite of **25 symmetry-certified time-irreversibility observables** (`Sym100` / `SN_Inv_80`) paired with `GraphRadar_v3.4_DualPeakCap` and a strictly $\mathcal{T}$-even 4-scale Renormalization-Group 1D lift.

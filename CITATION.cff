@@ -1,7 +1,8 @@
 cff-version: 1.2.0
 message: "If you use Watchmaker v5.2 or these public reproduction benchmarks, please cite this software."
 title: "Watchmaker v5.2: Zero-Training, Symmetry-Certified Time-Irreversibility Observables"
-version: "5.2.0"
+version: "5.2.1"
+doi: "10.5281/zenodo.25155760"
 date-released: "2026-12-13"
 license: "MIT"
 authors:
