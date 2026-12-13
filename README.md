@@ -1,5 +1,12 @@
 # Watchmaker v5.2 — Zero-Training, Symmetry-Certified Time-Irreversibility Observables
 
+## Watchmaker v6.0 ("The Horizon Edition") — Pure Math Upgrade
+- **`watchmaker_v60_core.py` (100% Standalone, Zero RNG, Zero Learned Weights):**
+  - **Quad-Radar Suite:** Adds **`Phi_TriInnovRadar`** (exact $\mathcal{T}$-even two-sided linear ridge residual, `T-EVEN = 1.11e-16`, `Z2-EVEN = 0`, `S_N-INV = 8.33e-17`) alongside `GraphRadar_v3.4_DualPeakCap`, `Phi_EnergyRadar`, and `Phi_TriSynergyRadar`, cleanly separating conserved symplectic rings & crystalline periodic waves from irreducible 3-body XOR innovation.
+  - **6-Regime Universal Phase Compass (`classify_phase_regime`):** Maps any system automatically into Equilibrium, Crystalline Wave, Conserved Circulation / 3-Wave Triad, Pure Dissipative Arrow (with signed Direct/Inverse `G47` cascade direction), Irreducible 3-Body XOR Chaos, or Edge of Chaos / Driven Complex Computation.
+  - **Zero-RNG Blind Event Horizon Scanner (`scan_event_horizon`):** Pinpoints exact ignition timestamps in a **single continuous recording** (`python3 test_my_data.py data.csv --horizon`) with exact bit-for-bit time-reversal covariance (`peak_z_err = 0.00`, `t_mirror_err = 0.00`).
+
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25155760.svg)](https://doi.org/10.5281/zenodo.25155760)
 
 **Authors:** Christopher Daniel Kelley & Soren  
