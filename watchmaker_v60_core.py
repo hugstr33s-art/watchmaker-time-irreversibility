@@ -754,9 +754,9 @@ def _split_half_frob_cos(Hs: np.ndarray, K_max: int = 4) -> float:
     T, N = Hs.shape
     K = min(K_max, max(1, T // 20))
     gap = max(K, T // 10)
-    mid = T // 2
-    H1 = Hs[: mid - gap // 2]
-    H2 = Hs[mid + gap // 2 :]
+    n_half = T // 2 - gap // 2
+    H1 = Hs[:n_half]
+    H2 = Hs[T - n_half :]
     if len(H1) < K + 6 or len(H2) < K + 6:
         return 0.0
     H1 = H1 - np.mean(H1, axis=0, keepdims=True)
@@ -822,9 +822,9 @@ def probe_energy_radar_v53(X: np.ndarray, K_max: int = 8) -> float:
     Es = (Es - np.mean(Es, axis=0, keepdims=True)) / (np.std(Es, axis=0, keepdims=True) + 1e-12)
     K = min(K_max, max(1, T // 24))
     gap = max(2 * K, T // 8)
-    mid = T // 2
-    E1 = Es[: mid - gap // 2]
-    E2 = Es[mid + gap // 2 :]
+    n_half = T // 2 - gap // 2
+    E1 = Es[:n_half]
+    E2 = Es[T - n_half :]
     if len(E1) < K + 8 or len(E2) < K + 8:
         return 0.0
     E1 = E1 - np.mean(E1, axis=0, keepdims=True)
@@ -871,9 +871,9 @@ def probe_tri_synergy_radar_v53(X: np.ndarray, lags=(1, 2)) -> float:
     Hw = _peak_cap_zero_phase_fft(H, floor_mult=0.5)
     Hs = (Hw - np.mean(Hw, axis=0, keepdims=True)) / (np.std(Hw, axis=0, keepdims=True) + 1e-12)
     gap = max(8, T // 10)
-    mid = T // 2
-    H1 = Hs[: mid - gap // 2]
-    H2 = Hs[mid + gap // 2 :]
+    n_half = T // 2 - gap // 2
+    H1 = Hs[:n_half]
+    H2 = Hs[T - n_half :]
     if len(H1) < 16 or len(H2) < 16:
         return 0.0
     H1 = H1 - np.mean(H1, axis=0, keepdims=True)
@@ -919,9 +919,9 @@ def _tri_synergy_from_Hw(Hw: np.ndarray, lags=(1, 2)) -> float:
         return 0.0
     Hs = (Hw - np.mean(Hw, axis=0, keepdims=True)) / (np.std(Hw, axis=0, keepdims=True) + 1e-12)
     gap = max(8, T // 10)
-    mid = T // 2
-    H1 = Hs[: mid - gap // 2]
-    H2 = Hs[mid + gap // 2 :]
+    n_half = T // 2 - gap // 2
+    H1 = Hs[:n_half]
+    H2 = Hs[T - n_half :]
     if len(H1) < 16 or len(H2) < 16:
         return 0.0
     H1 = H1 - np.mean(H1, axis=0, keepdims=True)
@@ -1132,6 +1132,7 @@ def classify_phase_regime(
     tri_tag: str = "GHOST",
     tri_innov_tag: str = "GHOST",
     g47_d: float = 0.0,
+    er_d: float = 0.0,
 ) -> str:
     """6-Regime Universal Phase Compass (pure deterministic readout of SN_Inv_84 + Quad-Radar + G47)."""
     sn_on = sn_tag.strip() in ("SEEN", "REAL*")
@@ -1148,7 +1149,9 @@ def classify_phase_regime(
 
     if not (sn_on or gr_on or er_on or tri_on or tin_on):
         return "EQUILIBRIUM / TIME-REVERSIBLE (sigma ~ 0, L_z^2 ~ 0)"
-    if (not sn_on) and (not tin_on) and gr_on and gr_d >= 20.0:
+    if (not tri_on) and (not tin_on) and gr_on and (
+        ((not sn_on) and gr_d >= 20.0) or (gr_d >= 15.0 and er_d >= 50.0)
+    ):
         return "CRYSTALLINE / LOSSLESS PERIODIC WAVE (saturated circulation, zero innovation)"
     if (not sn_on) and tin_on and (not er_on):
         return "IRREDUCIBLE 3-BODY SYNERGISTIC CHAOS (linear-free XOR arrow)"
@@ -1199,7 +1202,7 @@ def watchmaker_v60_core_audit(name: str, blocks, is_control: bool = False, verbo
         return "GHOST" if t == "MISS" else t
 
     s84_tag, s104_tag = fmt_tag(c84["tag"]), fmt_tag(c104["tag"])
-    regime = classify_phase_regime(c84["tag"], gr["phys"], gr["d"], er["phys"], tri["phys"], tin["phys"], g47_d)
+    regime = classify_phase_regime(c84["tag"], gr["phys"], gr["d"], er["phys"], tri["phys"], tin["phys"], g47_d, er["d"])
     health = check_data_health(clean_blocks[0])
 
     if verbose:
@@ -1236,8 +1239,11 @@ watchmaker_v52_core_audit = watchmaker_v60_core_audit
 
 def _robust_mad_z(arr: np.ndarray, two_sided: bool = False) -> np.ndarray:
     med = float(np.median(arr))
-    mad = float(np.median(np.abs(arr - med))) * 1.4826 + 1e-12
-    z = (arr - med) / mad
+    dev = arr - med
+    mad_s = float(np.median(np.abs(dev))) * 1.4826
+    rms_s = float(np.sqrt(np.mean(dev * dev)))
+    scale = float(np.hypot(mad_s, 0.25 * rms_s)) + 1e-12
+    z = dev / scale
     return np.abs(z) if two_sided else z
 
 
@@ -1258,9 +1264,11 @@ def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: b
 
     n_win = (T - win) // step + 1
     span = (n_win - 1) * step + win
-    offset = (T - span) // 2
+    win_eff = win - 1 if ((T - span) % 2 == 1 and win > 40) else win
+    span_eff = (n_win - 1) * step + win_eff
+    offset = (T - span_eff) // 2
     starts = [offset + i * step for i in range(n_win)]
-    centers = np.array([s + 0.5 * (win - 1) for s in starts], dtype=np.float64)
+    centers = np.array([s + 0.5 * (win_eff - 1) for s in starts], dtype=np.float64)
 
     D_sn = np.zeros((n_win, len(SN_INV_84)), dtype=np.float64)
     gr_v = np.zeros(n_win, dtype=np.float64)
@@ -1269,7 +1277,7 @@ def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: b
     tin_v = np.zeros(n_win, dtype=np.float64)
 
     for i, s in enumerate(starts):
-        seg = X2[s : s + win]
+        seg = X2[s : s + win_eff]
         v_full = eval_sym104_v60(seg) - eval_sym104_v60(seg[::-1])
         D_sn[i] = v_full[SN_INV_84]
         gr_v[i] = probe_graph_radar_v52(seg)
@@ -1327,14 +1335,16 @@ def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: b
     dom_ax_i = int(np.argmax(all_z[peak_i]))
     dom_axis = axis_names[dom_ax_i]
     dom_gear = SYM104_LABELS[SN_INV_84[int(best_gear_idx[peak_i])]]
+    collapse_z = -sn_z
     peak_dip_i = int(np.argmax(dipole_z))
     peak_slip_i = int(np.argmax(slip_halo_z))
+    peak_col_i = int(np.argmax(collapse_z))
 
     if verbose:
         print(f"\n  [EventHorizonScanner] T={T}, N={N}, windows={n_win} (win={win}, step={step})")
         print(f"    Peak Horizon : t={centers[peak_i]:.1f} (win #{peak_i}) | Composite MAD-Z={comp_z[peak_i]:.2f} | Axis={dom_axis}")
         print(f"    Axis Z@Peak  : SN84={sn_z[peak_i]:.2f} ({dom_gear}) | GR={gr_z[peak_i]:.2f} | ER={er_z[peak_i]:.2f} | TRI={tri_z[peak_i]:.2f} | TriInnov={tin_z[peak_i]:.2f}")
-        print(f"    Coin-Flip    : SymShockDipole Z={dipole_z[peak_dip_i]:.2f} @ t={centers[peak_dip_i]:.1f} | SLIP-OutlierHalo Z={slip_halo_z[peak_slip_i]:.2f} @ t={centers[peak_slip_i]:.1f}")
+        print(f"    Coin-Flip    : SymShockDipole Z={dipole_z[peak_dip_i]:.2f} @ t={centers[peak_dip_i]:.1f} | SLIP-OutlierHalo Z={slip_halo_z[peak_slip_i]:.2f} @ t={centers[peak_slip_i]:.1f} | ArrowCollapse Z={collapse_z[peak_col_i]:.2f} @ t={centers[peak_col_i]:.1f}")
 
     return {
         "n_windows": n_win,
@@ -1355,6 +1365,9 @@ def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: b
         "slip_halo_z": slip_halo_z,
         "peak_slip_t": float(centers[peak_slip_i]),
         "peak_slip_z": float(slip_halo_z[peak_slip_i]),
+        "collapse_z": collapse_z,
+        "peak_collapse_t": float(centers[peak_col_i]),
+        "peak_collapse_z": float(collapse_z[peak_col_i]),
         "composite_z": comp_z,
     }
 
