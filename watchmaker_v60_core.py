@@ -1182,6 +1182,9 @@ def watchmaker_v60_core_audit(name: str, blocks, is_control: bool = False, verbo
     D = np.asarray([eval_sym104_v60(X) - eval_sym104_v60(X[::-1]) for X in clean_blocks])
     c84 = analyze_pool_v60(D, SN_INV_84, SYM104_LABELS)
     c104 = analyze_pool_v60(D, SYM_CORE_104, SYM104_LABELS)
+    sn_bulk_idx = [idx for idx in SN_INV_84 if not SYM104_LABELS[idx].startswith("SLIP|")]
+    c63_bulk = analyze_pool_v60(D, sn_bulk_idx, SYM104_LABELS)
+    slip_only_anomaly = (c84["tag"] == "SEEN") and (c63_bulk["tag"] in ("MISS", "WEAK"))
     g47_col = D[:, 25]
     g47_d = float(np.mean(g47_col)) / (float(np.std(g47_col, ddof=1)) + 1e-12)
 
@@ -1208,7 +1211,8 @@ def watchmaker_v60_core_audit(name: str, blocks, is_control: bool = False, verbo
         print(f"    TriSynergy  : [{tri['disp']:5s}] d={tri['d']:+6.2f} (W_p={tri['w_p']:.5f}) | Pos ={tri['k']:2d}/{n:2d} (p={tri['p']:.5f}) | Phi_TriSynergyRadar")
         print(f"    TriInnov    : [{tin['disp']:5s}] d={tin['d']:+6.2f} (W_p={tin['w_p']:.5f}) | Pos ={tin['k']:2d}/{n:2d} (p={tin['p']:.5f}) | Phi_TriInnovRadar_SymLinRes")
         print(f"    PhaseCompass: {regime}")
-        print(f"    Health      : {health}")
+        slip_note = " | [SLIP-ONLY LOCAL ANOMALY HALO]" if slip_only_anomaly else ""
+        print(f"    Health      : {health}{slip_note}")
 
     return {
         "n": n,
@@ -1221,6 +1225,7 @@ def watchmaker_v60_core_audit(name: str, blocks, is_control: bool = False, verbo
         "tri_innov": tin,
         "phase_regime": regime,
         "phase_plane": regime,
+        "slip_only_anomaly": slip_only_anomaly,
         "health": health,
     }
 
@@ -1281,20 +1286,35 @@ def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: b
     def _fisher_z(r: np.ndarray) -> np.ndarray:
         return np.arctanh(np.clip(r, -0.999, 0.999))
 
-    # Signed robust Z per gear, followed by fixed-width symmetric Monopole Purity
-    # (cancels time-symmetric edge dipoles while preserving sustained T-odd monopoles)
+    # Signed robust Z per gear, followed by exact Monopole/Dipole partition of unity:
+    #   z_mono = |z_signed| * coh       (sustained T-odd arrow of time)
+    #   z_dip  = |z_signed| * (1 - coh) (time-symmetric shock / edge dipole)
     z_signed = np.column_stack([_robust_mad_z(D_sn[:, j], two_sided=False) for j in range(D_sn.shape[1])])
     R_dip = min((n_win - 1) // 2, max(1, int(np.ceil(win / float(step)))))
     z_mono = np.zeros_like(z_signed)
+    z_dip = np.zeros_like(z_signed)
     for i in range(n_win):
         c = min(max(i, R_dip), n_win - 1 - R_dip)
         blk = z_signed[c - R_dip : c + R_dip + 1]
         coh = np.abs(np.sum(blk, axis=0)) / (np.sum(np.abs(blk), axis=0) + 1e-12)
-        z_mono[i] = np.abs(z_signed[i]) * coh
+        az = np.abs(z_signed[i])
+        coh2 = coh * coh
+        z_mono[i] = az * coh2
+        z_dip[i] = az * (1.0 - coh2)
 
-    best_gear_idx = np.argmax(z_mono, axis=1)
-    sn_raw = np.sqrt(np.mean(z_mono ** 2, axis=1))
-    sn_z = _robust_mad_z(sn_raw, two_sided=False)
+    # Split SN_INV_84 cleanly into Bulk (63: ORG/LOCK/DATA_R1) vs SLIP Outlier-Halo Lens (21: SLIP)
+    bulk_pos = np.array([k for k, idx in enumerate(SN_INV_84) if not SYM104_LABELS[idx].startswith("SLIP|")], dtype=int)
+    slip_pos = np.array([k for k, idx in enumerate(SN_INV_84) if SYM104_LABELS[idx].startswith("SLIP|")], dtype=int)
+
+    best_bulk_local = np.argmax(z_mono[:, bulk_pos], axis=1)
+    best_gear_idx = bulk_pos[best_bulk_local]
+    sn_bulk_raw = np.sqrt(np.mean(z_mono[:, bulk_pos] ** 2, axis=1))
+    sn_slip_raw = np.sqrt(np.mean(z_mono[:, slip_pos] ** 2, axis=1))
+    dip_raw = np.sqrt(np.mean(z_dip[:, bulk_pos] ** 2, axis=1))
+
+    sn_z = _robust_mad_z(sn_bulk_raw, two_sided=False)
+    slip_halo_z = _robust_mad_z(sn_slip_raw, two_sided=False)
+    dipole_z = _robust_mad_z(dip_raw, two_sided=False)
     gr_z = _robust_mad_z(_sym_smooth3(_fisher_z(gr_v)), two_sided=False)
     er_z = _robust_mad_z(_sym_smooth3(_fisher_z(er_v)), two_sided=False)
     tri_z = _robust_mad_z(_sym_smooth3(_fisher_z(tri_v)), two_sided=False)
@@ -1307,11 +1327,14 @@ def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: b
     dom_ax_i = int(np.argmax(all_z[peak_i]))
     dom_axis = axis_names[dom_ax_i]
     dom_gear = SYM104_LABELS[SN_INV_84[int(best_gear_idx[peak_i])]]
+    peak_dip_i = int(np.argmax(dipole_z))
+    peak_slip_i = int(np.argmax(slip_halo_z))
 
     if verbose:
         print(f"\n  [EventHorizonScanner] T={T}, N={N}, windows={n_win} (win={win}, step={step})")
         print(f"    Peak Horizon : t={centers[peak_i]:.1f} (win #{peak_i}) | Composite MAD-Z={comp_z[peak_i]:.2f} | Axis={dom_axis}")
         print(f"    Axis Z@Peak  : SN84={sn_z[peak_i]:.2f} ({dom_gear}) | GR={gr_z[peak_i]:.2f} | ER={er_z[peak_i]:.2f} | TRI={tri_z[peak_i]:.2f} | TriInnov={tin_z[peak_i]:.2f}")
+        print(f"    Coin-Flip    : SymShockDipole Z={dipole_z[peak_dip_i]:.2f} @ t={centers[peak_dip_i]:.1f} | SLIP-OutlierHalo Z={slip_halo_z[peak_slip_i]:.2f} @ t={centers[peak_slip_i]:.1f}")
 
     return {
         "n_windows": n_win,
@@ -1326,6 +1349,12 @@ def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: b
         "er_z": er_z,
         "tri_z": tri_z,
         "tri_innov_z": tin_z,
+        "dipole_z": dipole_z,
+        "peak_dipole_t": float(centers[peak_dip_i]),
+        "peak_dipole_z": float(dipole_z[peak_dip_i]),
+        "slip_halo_z": slip_halo_z,
+        "peak_slip_t": float(centers[peak_slip_i]),
+        "peak_slip_z": float(slip_halo_z[peak_slip_i]),
         "composite_z": comp_z,
     }
 
