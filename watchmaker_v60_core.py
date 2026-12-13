@@ -19,7 +19,7 @@ Strict Architectural & Scientific Rails:
     Live 12-City Weather, and Scrambled 2D Vortex!
 
 Quick API:
-  from watchmaker_v53_core import (
+  from watchmaker_v60_core import (
       eval_sym104_v53,              # X (T, N>=1) -> 104 pure channels (26 gears x 4 faces)
       probe_graph_radar_v53,        # X (T, N>=2) -> Phi_Graph_v3.4_DualPeakCap (signed circulation)
       probe_energy_radar_v53,       # X (T, N>=2) -> Phi_EnergyRadar (incoherent energy vortices)
@@ -49,10 +49,12 @@ def prep_unit_channels(X: np.ndarray) -> np.ndarray:
 
 
 def prep_global_smooth(X: np.ndarray) -> np.ndarray:
-    """Global C^inf arcsinh compression (T-EVEN, Z2-ODD, S_N-EQUIV)."""
+    """Per-channel scale-invariant C^inf arcsinh compression (T-EVEN, Z2-ODD, S_N-EQUIV)."""
     X = np.asarray(X, dtype=np.float64)
-    Xc = X - np.mean(X)
-    return np.arcsinh(Xc / (np.std(Xc) + 1e-12))
+    Xc = X - np.mean(X, axis=0, keepdims=True)
+    s = np.std(Xc, axis=0, keepdims=True)
+    safe_s = np.where(s > 0.0, s, 1.0)
+    return np.arcsinh(np.where(s > 0.0, Xc / safe_s, 0.0))
 
 
 def raw_local_attn(Z: np.ndarray) -> np.ndarray:
@@ -701,15 +703,39 @@ def lift_1d_to_2d_teven(x1d: np.ndarray, cutoffs=(0.20, 0.06, 0.02)) -> np.ndarr
     return np.column_stack(cols)
 
 
+def _teven_finite_bridge(X: np.ndarray) -> np.ndarray:
+    """Strictly T-even, Z2-odd, S_N-equiv linear interpolation bridge for NaN/Inf values."""
+    X = np.asarray(X, dtype=np.float64)
+    if np.all(np.isfinite(X)):
+        return X
+    out = X.copy()
+    if out.ndim == 1:
+        fin = np.isfinite(out)
+        if not np.any(fin):
+            return np.zeros_like(out)
+        idx = np.arange(len(out), dtype=np.float64)
+        return np.interp(idx, idx[fin], out[fin])
+    T, N = out.shape
+    idx = np.arange(T, dtype=np.float64)
+    for j in range(N):
+        col = out[:, j]
+        fin = np.isfinite(col)
+        if not np.any(fin):
+            out[:, j] = 0.0
+        elif not np.all(fin):
+            out[:, j] = np.interp(idx, idx[fin], col[fin])
+    return out
+
+
 def ensure_2d_teven(X: np.ndarray) -> np.ndarray:
-    """Accepts (T,), (T, 1), or (T, N>=2); lifts 1D streams via exact T-even lift."""
+    """Accepts (T,), (T, 1), or (T, N>=2); bridges NaN/Inf and lifts 1D streams via exact T-even ops."""
     X = np.asarray(X, dtype=np.float64)
     if X.ndim == 1:
-        return lift_1d_to_2d_teven(X)
+        return lift_1d_to_2d_teven(_teven_finite_bridge(X))
     if X.ndim == 2 and X.shape[1] == 1:
-        return lift_1d_to_2d_teven(X[:, 0])
+        return lift_1d_to_2d_teven(_teven_finite_bridge(X[:, 0]))
     if X.ndim == 2 and X.shape[1] >= 2:
-        return X
+        return _teven_finite_bridge(X)
     raise ValueError(f"Expected 1D (T,) or 2D (T, N>=1) array, got {X.shape}")
 
 
@@ -748,7 +774,7 @@ def _split_half_frob_cos(Hs: np.ndarray, K_max: int = 4) -> float:
 
 def probe_graph_radar_v2(X: np.ndarray, K_max: int = 4) -> float:
     """GraphRadar_v2 (T=EVEN, Z2=EVEN, P=EVEN, S_N=INV): Broadband reference radar."""
-    H = prep_global_smooth(np.asarray(X, dtype=np.float64))
+    H = prep_global_smooth(ensure_2d_teven(X))
     if H.shape[0] < 40 or H.shape[1] < 2:
         return 0.0
     Hs = (H - np.mean(H, axis=0, keepdims=True)) / (np.std(H, axis=0, keepdims=True) + 1e-12)
@@ -762,7 +788,7 @@ def probe_graph_radar_v52(X: np.ndarray, K_max: int = 4) -> float:
     0/22 False Positives across all 18 reversible + 4 EEG/Weather controls, while
     locking 16/16 [SEEN] across all 3 real Human Brain EEG states, Weather, and 2D Vortex!
     """
-    H = prep_global_smooth(np.asarray(X, dtype=np.float64))
+    H = prep_global_smooth(ensure_2d_teven(X))
     if H.shape[0] < 40 or H.shape[1] < 2:
         return 0.0
     scores = []
@@ -1246,13 +1272,33 @@ def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: b
         tri_v[i] = probe_tri_synergy_radar_v53(seg)
         tin_v[i] = probe_tri_innov_radar_v60(seg)
 
-    sn_z_mat = np.column_stack([_robust_mad_z(D_sn[:, j], two_sided=True) for j in range(D_sn.shape[1])])
-    best_gear_idx = np.argmax(sn_z_mat, axis=1)
-    sn_z = np.max(sn_z_mat, axis=1)
-    gr_z = _robust_mad_z(gr_v, two_sided=False)
-    er_z = _robust_mad_z(er_v, two_sided=False)
-    tri_z = _robust_mad_z(tri_v, two_sided=False)
-    tin_z = _robust_mad_z(tin_v, two_sided=False)
+    def _sym_smooth3(v: np.ndarray) -> np.ndarray:
+        if len(v) < 3:
+            return v.copy()
+        p = np.pad(v, (1, 1), mode="edge")
+        return 0.25 * p[:-2] + 0.50 * p[1:-1] + 0.25 * p[2:]
+
+    def _fisher_z(r: np.ndarray) -> np.ndarray:
+        return np.arctanh(np.clip(r, -0.999, 0.999))
+
+    # Signed robust Z per gear, followed by fixed-width symmetric Monopole Purity
+    # (cancels time-symmetric edge dipoles while preserving sustained T-odd monopoles)
+    z_signed = np.column_stack([_robust_mad_z(D_sn[:, j], two_sided=False) for j in range(D_sn.shape[1])])
+    R_dip = min((n_win - 1) // 2, max(1, int(np.ceil(win / float(step)))))
+    z_mono = np.zeros_like(z_signed)
+    for i in range(n_win):
+        c = min(max(i, R_dip), n_win - 1 - R_dip)
+        blk = z_signed[c - R_dip : c + R_dip + 1]
+        coh = np.abs(np.sum(blk, axis=0)) / (np.sum(np.abs(blk), axis=0) + 1e-12)
+        z_mono[i] = np.abs(z_signed[i]) * coh
+
+    best_gear_idx = np.argmax(z_mono, axis=1)
+    sn_raw = np.sqrt(np.mean(z_mono ** 2, axis=1))
+    sn_z = _robust_mad_z(sn_raw, two_sided=False)
+    gr_z = _robust_mad_z(_sym_smooth3(_fisher_z(gr_v)), two_sided=False)
+    er_z = _robust_mad_z(_sym_smooth3(_fisher_z(er_v)), two_sided=False)
+    tri_z = _robust_mad_z(_sym_smooth3(_fisher_z(tri_v)), two_sided=False)
+    tin_z = _robust_mad_z(_sym_smooth3(_fisher_z(tin_v)), two_sided=False)
 
     axis_names = ["SN_Inv_84", "GraphRadar", "EnergyRadar", "TriSynergy", "TriInnov"]
     all_z = np.column_stack([sn_z, gr_z, er_z, tri_z, tin_z])
@@ -1377,7 +1423,8 @@ def _self_test():
 
     rg = np.random.default_rng(777)
     stream = rg.standard_normal((2400, 4))
-    stream[1120:1376] += 1.6 * _mk_cascade("direct", 999)
+    casc = _mk_cascade("direct", 999)
+    stream[1120:1376] = casc / (np.std(casc) + 1e-12)
     h_fwd = scan_event_horizon(stream, win=200, step=40, verbose=True)
     h_rev = scan_event_horizon(stream[::-1], win=200, step=40, verbose=False)
     z_sym_err = abs(h_fwd["peak_z"] - h_rev["peak_z"])
