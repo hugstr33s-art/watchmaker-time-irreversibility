@@ -44,6 +44,17 @@ Evaluated zero-shot with exact phase-randomized spectral clones (preserving line
 
 ---
 
+
+## What's New in Watchmaker v5.3 (`watchmaker_v53_core.py`)
+
+Red-teaming v5.2 against three orthogonal blind-spot regimes added one new pure $\mathcal{T}$-odd gear and two new $\mathcal{T}$-even circulation/causality radars (all exact to $\le 10^{-15}$, zero weights, zero RNG):
+
+- **`G47_SpectralBandCascade` (26th pure gear, `0/21` FP):** Multi-band cross-frequency energy-transfer arrow (low $\to$ mid $\to$ high) cracking constant-energy spectral cascades (`16/16 [SEEN], d = +4.74` to `+5.56`).
+- **`Phi_EnergyRadar` (`0/20` non-orbital FP):** Split-half Frobenius cosine of the antisymmetric log-energy envelope circulation matrix, cracking chiral energy vortices on random-sign white noise (`16/16 [SEEN], d = +23.05`).
+- **`Phi_TriSynergyRadar` (`0/21` FP, `max +d = +0.54`):** Split-half Frobenius cosine of the 3-body causal interaction tensor over all distinct triples, cracking scrambled, mixed-sign 3-body XOR causality where every marginal and every pair is 100% independent (`16/16 [SEEN], d = +3.12`).
+
+Run `python3 watchmaker_v53_core.py` to verify all 104 channels + Tri-Radar symmetries and self-tests in ~3 seconds.
+
 ## Quick Start
 
 ```bash

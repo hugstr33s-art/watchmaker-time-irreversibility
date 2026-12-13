@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CLI Runner for Watchmaker v5.2 Standalone 25-Gear Core + GraphRadar v3.4:
+CLI Runner for Watchmaker v5.3 Standalone 26-Gear + Tri-Radar Core + GraphRadar v3.4:
   python3 test_my_data.py your_data.csv --block 180 --skip-header 1
 
 Automatically handles missing NaN/Inf gaps using strictly T-even
@@ -13,11 +13,11 @@ import os
 import numpy as np
 
 import gap_clock_tools as gct
-import watchmaker_v52_core as core
+import watchmaker_v53_core as core
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Run Watchmaker v5.2 Standalone 25-Gear Core on a CSV/TSV/NPY.")
+    ap = argparse.ArgumentParser(description="Run Watchmaker v5.3 Standalone 26-Gear + Tri-Radar Core on a CSV/TSV/NPY.")
     ap.add_argument("path", help="Path to CSV, TSV, or .npy file (rows=time, cols=T-even observables)")
     ap.add_argument("--block", type=int, default=180, help="Block length T per chunk (default: 180)")
     ap.add_argument("--skip-header", type=int, default=0, help="Header rows to skip in CSV/TSV (default: 0)")
@@ -40,7 +40,7 @@ def main():
     if n_blocks < 4:
         raise ValueError(f"Need at least 4 blocks of length {args.block}; file has {len(X_clean)} rows.")
     blocks = [X_clean[i * args.block : (i + 1) * args.block] for i in range(n_blocks)]
-    core.watchmaker_v52_core_audit(os.path.basename(args.path), blocks, is_control=args.control)
+    core.watchmaker_v53_core_audit(os.path.basename(args.path), blocks, is_control=args.control)
 
 
 if __name__ == "__main__":
