@@ -1,0 +1,64 @@
+# Watchmaker v5.2 — Zero-Training, Symmetry-Certified Time-Irreversibility Observables
+
+**Authors:** Christopher Daniel Kelley & Soren  
+**Dependencies:** `numpy`, `scipy` (pure Python, CPU-only, runs on any laptop)
+
+Watchmaker v5.2 is a closed-form, zero-training suite of **25 symmetry-certified time-irreversibility observables** (`Sym100` / `SN_Inv_80`) paired with `GraphRadar_v3.4_DualPeakCap` and a strictly $\mathcal{T}$-even 4-scale Renormalization-Group 1D lift.
+
+Every observable adheres to strict deterministic rails:
+- **Zero learned weights, zero training, zero waveform templates, zero histogram binning, zero RNG, and zero hard kinks.**
+- **Exact algebraic symmetries** verified to IEEE 754 double precision: $\mathcal{T}$-odd ($\le 10^{-14}$), $\mathbb{Z}_2$-even, spatial parity $\mathcal{P}$-even, and channel-permutation invariant ($S_N$-INV).
+- **0/21 false positives** across the adversarial null control suite (reversible Gaussian/non-Gaussian, long-memory, narrowband, and conserved Hamiltonian controls).
+
+---
+
+## Verified Public-Archive Benchmarks
+
+### Track A — Blind, Template-Free LIGO Merger Detection (GWTC-1, GWTC-2.1, GWTC-3)
+Evaluated across **20 real dual-detector (H1 + L1) binary black-hole mergers** using public 32-second, 4096 Hz GWOSC strain segments (`221` sliding `0.50 s` windows, zero merger timestamps, zero General Relativity templates) against a `+5.0 s` inter-detector time-slide null and 40 real off-source noise blocks (`0/80` FP):
+
+| Observable | Rank #1 Hits ($\pm 0.35\text{ s}$) | Top-3 Hits | Loud ($\text{SNR} \ge 15$) | +5.0 s Null Rank #1 |
+| :--- | :--- | :--- | :--- | :--- |
+| `G38_HarmonicCoincFlux` ($c=3.0$) | **11/20** ($p = 3.95 \times 10^{-13}$, ~7.2$\sigma$) | **15/20** | 8/13 | 2/20 |
+| `G21_CrossChEnergyFlux` ($c=3.0$) | **10/20** ($p = 1.67 \times 10^{-11}$) | 12/20 | 8/13 | 2/20 |
+| Union (`G21` $\cup$ `G38`) | **15/20** | — | **11/13** | — |
+
+- **Glitch-Rejection Highlight (`GW191109_010717`):** `G38_HarmonicCoincFlux` bounds single-detector spikes by the quieter interferometer via $E_{\text{harm}}(t) = N / \sum_i (E_i(t) + \varepsilon)^{-1}$, localizing `GW191109_010717` at absolute Rank `#1` (`dt = -0.20 s`, `Z = +37.3`) directly through its L1 scattered-light glitch.
+- **Scope & Limitations:** Not a replacement for matched filtering on modeled waveforms; intended as an orthogonal, zero-parameter burst/glitch-rejection trigger. Multi-day O3/O4 time-slides are required to establish formal inverse-year False Alarm Rates (FAR).
+
+### Track B — Zero-Shot Cardiac Irreversibility Across 123 Real Human Hearts (PhysioNet)
+Evaluated zero-shot with exact phase-randomized spectral clones (preserving linear power spectrum and autocorrelation while destroying temporal asymmetry):
+
+| PhysioNet Cohort | Observable | AUROC | Mann-Whitney U $p$ | Spectral Clone FP |
+| :--- | :--- | :--- | :--- | :--- |
+| Healthy (`nsr2db`, $n=54$) vs. Severe CHF (`chf2db`, $n=29$) | `SLIP\|G25_MacroRGPomeau` | **0.792** | $1.30 \times 10^{-5}$ | **0/80** |
+| Healthy vs. Severe CHF (RR intervals) | `ORG\|G40_EnergyImagBispectrum` | **0.722** | $9.03 \times 10^{-4}$ | **0/80** |
+| Aging (`fantasia`, 20 Young vs. 20 Elderly, 5-min RESP+ECG) | `ORG\|G25_MacroRGPomeau` | **0.790** | $1.78 \times 10^{-3}$ | **0/2** |
+
+- **Scope & Limitations:** Retrospective public-archive analysis ($n=123$), not a medical diagnostic tool. Cohorts are not matched for age, medications (e.g., beta-blockers), or ectopic-beat protocols.
+
+---
+
+## Quick Start
+
+```bash
+pip install -r requirements.txt
+
+# 1. Verify exact machine-precision symmetries on Watchmaker v5.2 core (~3s)
+python3 watchmaker_v52_core.py
+
+# 2. Reproduce blind LIGO merger localization from public GWOSC data
+python3 reproduce_ligo_blind_20.py --quick   # 3 mergers incl. GW191109 (~15s)
+python3 reproduce_ligo_blind_20.py           # All 20 GWTC-1/2.1/3 mergers
+
+# 3. Reproduce zero-shot PhysioNet cardiac irreversibility with spectral clones
+python3 reproduce_physionet_hearts.py --quick  # 10 subjects/cohort smoke test
+python3 reproduce_physionet_hearts.py          # Full 123-subject benchmark
+
+# 4. Run Watchmaker v5.2 on your own 1D or multivariate CSV/TSV/NPY
+python3 test_my_data.py your_data.csv --block 180 --skip-header 1
+```
+
+## License
+
+MIT License. See `LICENSE` for details.
