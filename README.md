@@ -1,4 +1,7 @@
-# Watchmaker v5.2 — Zero-Training, Symmetry-Certified Time-Irreversibility Observables
+# Watchmaker v6.0.4 — Zero-Training, Symmetry-Certified Time-Irreversibility Clock
+
+> **IMPORTANT — Watchmaker Functions Only as a Whole Clock (Do Not Isolate Individual Gears):**  
+> Watchmaker is designed and verified strictly as **one complete, integrated 29-gear / 96-invariant (`Sym116` / `SN_Inv_96`) clock** operating together with its Quad-Radar Suite, 6-Regime Phase Compass, and 4-Face Event Horizon Scanner. **Individual gears are NOT intended to be extracted, evaluated, or used outside the full clock.** Different physical regimes activate different coupled gears and opposite sign/channel rotations across `DATA_R1`, `ORG`, `LOCK`, and `SLIP`; pulling out a single gear in isolation will routinely miss real transitions or look silent and give the false impression that the clock is broken. Always run and interpret the **whole clock together** (`eval_sym116_v604` + `analyze_pool_v60` / `scan_event_horizon` / full `SN_Inv_96` state geometry).
 
 ## Watchmaker v6.0 ("The Horizon Edition") — Pure Math Upgrade
 - **`watchmaker_v60_core.py` (100% Standalone, Zero RNG, Zero Learned Weights):**
@@ -16,7 +19,7 @@
 
 Watchmaker v5.2 is a closed-form, zero-training suite of **25 symmetry-certified time-irreversibility observables** (`Sym100` / `SN_Inv_80`) paired with `GraphRadar_v3.4_DualPeakCap` and a strictly $\mathcal{T}$-even 4-scale Renormalization-Group 1D lift.
 
-> **Important — Use the Clock as a Whole:** Watchmaker v5.2 is designed to be evaluated as a complete, integrated clock rather than cherry-picking a single isolated gear. Do not pull out one gear and treat it as a standalone detector or biomarker—its diagnostic reliability comes from reading the full ensemble of symmetry-certified observables (`Sym100` / `SN_Inv_80`), `GraphRadar_v3.4_DualPeakCap`, and the 2D phase-plane response together.
+> **Whole-Clock Reminder:** The v5.2/v5.3/v6.0.x lineage shares the same architectural rule—never strip out an individual gear as a standalone metric; always read the complete symmetry-certified ensemble (`SN_Inv_96` in v6.0.4, `SN_Inv_80` in v5.2) together with the Quad-Radar and Phase Compass.
 
 Every observable adheres to strict deterministic rails:
 - **Zero learned weights, zero training, zero waveform templates, zero histogram binning, zero RNG, and zero hard kinks.**
@@ -49,6 +52,20 @@ Evaluated zero-shot with exact phase-randomized spectral clones (preserving line
 | Aging (`fantasia`, 20 Young vs. 20 Elderly, 5-min RESP+ECG) | `ORG\|G25_MacroRGPomeau` | **0.790** | $1.78 \times 10^{-3}$ | **0/2** |
 
 - **Scope & Limitations:** Retrospective public-archive analysis ($n=123$), not a medical diagnostic tool. Cohorts are not matched for age, medications (e.g., beta-blockers), or ectopic-beat protocols.
+
+### Track C — Aerospace, Space Weather & Human Spaceflight (Watchmaker v6.0.4, Whole-Clock Evaluation)
+Evaluated strictly using the **complete 96-invariant clock (`SN_Inv_96`)** with zero training, zero domain calibration, and phase-randomized spectral clone null checks:
+
+| Domain & Public Archive | Whole-Clock Result | Spectral Clone FP |
+| :--- | :--- | :--- |
+| **NASA C-MAPSS 3-Fleet Turbofans** (`FD001`+`FD002`+`FD004`, 609 real engines, 7 flight regimes) | **605/609 (99.34%)** pre-failure flagged; blind 27-engine cohort (`win=80`) median **43.8 cycles** pre-failure lead | **0/5** healthy/clone FP |
+| **Multi-Latitude Space Weather** (USGS `CMO` 65°N, `BOU` 40°N, `SJG` 18°N; May 14, 2024 X8.7 flare + G5 storm) | `CMO` **16.96σ**, `BOU` **14.67σ** (+ 7-min pre-peak `SLIP Z = 24.10`), `SJG` **5.33σ**; May 2024 G5 storm `BOU` **10.15σ** | **0/6** clone FP |
+| **Orthostatic Fluid Shift** (PhysioNet `prcp`, 6 subjects, `ABP + ECG`, blind to tilt angle) | Whole-clock flip `SEEN +2.30 → SEEN -1.92`; **Unsup L2 `AUROC = 0.778`** ($p = 2.69 \times 10^{-6}$); **LOSO unseen `0.778`** | **0** (`MISS +0.34`) |
+| **Mental / Cognitive Workload** (PhysioNet `drivedb`, 5 subjects, `EMG + GSR + HR + RESP`) | Whole-clock flip `REAL* +1.85 → REAL* -1.89`; **Unsup Geodesic Angle `0.744`** ($p = 1.21 \times 10^{-5}$); **LOSO unseen `0.764`** | **0** (`MISS +0.40`) |
+| **Sleep Hygiene & Apnea Triage** (PhysioNet `slpdb`, 6 subjects, `90 s` cycle, `ECG + BP + Resp`) | Clean `SEEN +2.41 → Apnea REAL* +1.28`; **Unsup L4 `AUROC = 0.762`** ($p = 6.77 \times 10^{-5}$, $d = +1.03$) | **0** (`MISS -0.25`) |
+| **Stationary Exercise Load** (PhysioNet `wrist`, paired `s1–s3`, `30 s`, `ECG + PPG` bio-patch) | Low `WEAK +0.81 → High REAL* +1.02`; **Unsup Geodesic Angle `0.802`** ($p = 2.04 \times 10^{-3}$, $d = -0.98$) | **0** (`MISS +0.64`) |
+
+- **Honest Operating Boundaries:** Window length must span the physical cycle (`90 s` captures `45–90 s` apnea loops where `30 s` drops to `0.590`); exercise load tracking requires a same-modality baseline (pooling walk, run, and bike into a single unstratified label collapses to `0.54–0.55`); cross-subject sleep triage without a personal baseline is modest (`LOSO 0.623`), favoring personal pre-flight baselines.
 
 ---
 
