@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 ================================================================================
-WATCHMAKER v6.0 (THE HORIZON EDITION) STANDALONE CORE — ALL 26 SYMMETRY-CUBE GEARS (G11..G47) + TRI-RADAR SUITE +
+WATCHMAKER v6.0.4 (29-GEAR G27 HORIZON EDITION) STANDALONE CORE — ALL 26 SYMMETRY-CUBE GEARS (G11..G47) + TRI-RADAR SUITE +
 GRAPHRADAR v3.4 (DUAL PEAK-CAP, 0/22 FP) + 2D CONSERVATION-VS-DISSIPATION PHASE PLANE
 ================================================================================
 100% SELF-CONTAINED SINGLE FILE (only numpy + scipy; ZERO external pass imports!).
@@ -952,6 +952,100 @@ def probe_tri_innov_radar_v60(X: np.ndarray, lags=(1, 2)) -> float:
     return float(min(v_raw, v_res))
 
 
+
+# =============================================================================
+# SECTION 3B: PURE-MATH G27 FRINGE-PHYSICS GEARS (O(N)-INV, S_N-INV, T-ODD, Z2-EVEN)
+# =============================================================================
+def _g27_dyadic_smooth(H: np.ndarray, s: int) -> np.ndarray:
+    if s <= 1:
+        return H
+    T, N = H.shape
+    w = 2 * s + 1
+    if T < w + 6:
+        return H
+    cs = np.vstack([np.zeros((1, N)), np.cumsum(H, axis=0)])
+    return (cs[w:] - cs[:-w]) / float(w)
+
+
+def gear_G27A_cartan_torsion(H: np.ndarray) -> float:
+    """G27A (T=ODD, Z2=EVEN, P=EVEN, S_N=INV, O(N)=INV): Dyadic Cartan-Frenet 3-Form Torsion Flux."""
+    if H.shape[1] < 3:
+        return 0.0
+    eps = 1e-12
+    total, n_s = 0.0, 0
+    for s in (1, 2, 4, 8):
+        Y = _g27_dyadic_smooth(H, s)
+        if Y.shape[0] < 24:
+            continue
+        v = 0.5 * (Y[3:-1] - Y[1:-3])
+        a = Y[3:-1] - 2.0 * Y[2:-2] + Y[1:-3]
+        j = 0.5 * (Y[4:] - 2.0 * Y[3:-1] + 2.0 * Y[1:-3] - Y[:-4])
+        vv = np.sum(v * v, axis=1)
+        aa = np.sum(a * a, axis=1)
+        jj = np.sum(j * j, axis=1)
+        va = np.sum(v * a, axis=1)
+        vj = np.sum(v * j, axis=1)
+        aj = np.sum(a * j, axis=1)
+        detG = np.maximum(0.0, vv * (aa * jj - aj * aj) - va * (va * jj - aj * vj) + vj * (va * aj - aa * vj))
+        phi3 = detG / (vv * aa * jj + eps)
+        kappa = va / (np.sqrt(vv * aa) + eps)
+        power_flux = float(np.mean(phi3 * kappa))
+        pomeau, n_k = 0.0, 0
+        for k in (1, 2, 4):
+            if len(phi3) > k + 4:
+                p0, p1 = phi3[:-k], phi3[k:]
+                pomeau += float(np.mean(p0 * p1 * (p1 - p0)))
+                n_k += 1
+        total += power_flux + 4.0 * (pomeau / max(1, n_k))
+        n_s += 1
+    return float(total / max(1, n_s))
+
+
+def gear_G27D_nonabelian_holonomy(H: np.ndarray) -> float:
+    """G27D (T=ODD, Z2=EVEN, P=EVEN, S_N=INV, O(N)=INV): Non-Abelian so(N) Current Holonomy Tr(A1 A2 A3)."""
+    if H.shape[1] < 3:
+        return 0.0
+    eps = 1e-12
+    Hc = H - np.mean(H, axis=0, keepdims=True)
+    T, N = Hc.shape
+    def skew_cov(X, k):
+        C = (X[:-k].T @ X[k:]) / float(X.shape[0] - k)
+        return C - C.T
+    var_scale = float(np.mean(np.sum(Hc * Hc, axis=1)) / float(N)) + eps
+    total, n_t = 0.0, 0
+    for (k1, k2, k3) in ((1, 2, 4), (2, 4, 8), (4, 8, 16), (1, 3, 6)):
+        if T <= k3 + 8:
+            continue
+        A1, A2, A3 = skew_cov(Hc, k1), skew_cov(Hc, k2), skew_cov(Hc, k3)
+        total += float(np.trace(A1 @ A2 @ A3)) / (var_scale ** 3)
+        n_t += 1
+    return float(total / max(1, n_t))
+
+
+def gear_G27E_commutator_current(H: np.ndarray) -> float:
+    """G27E (T=ODD, Z2=EVEN, P=EVEN, S_N=INV, O(N)=INV): Symmetric-Commutator Current Tr([C_rr, C_vv] A_rv)."""
+    if H.shape[1] < 2:
+        return 0.0
+    eps = 1e-12
+    Hc = H - np.mean(H, axis=0, keepdims=True)
+    total, n_s = 0.0, 0
+    for s in (1, 2, 4, 8):
+        Y = _g27_dyadic_smooth(Hc, s)
+        if Y.shape[0] < 16:
+            continue
+        r = Y[1:-1]
+        v = 0.5 * (Y[2:] - Y[:-2])
+        T = float(r.shape[0])
+        S1 = (r.T @ r) / T
+        S2 = (v.T @ v) / T
+        Crv = (r.T @ v) / T
+        A = Crv - Crv.T
+        comm = S1 @ S2 - S2 @ S1
+        denom = np.linalg.norm(S1, "fro") * np.linalg.norm(S2, "fro") * np.sqrt(np.trace(S1) * np.trace(S2)) + eps
+        total += float(np.trace(comm @ A)) / denom
+        n_s += 1
+    return float(total / max(1, n_s))
+
 # =============================================================================
 # SECTION 4: FULL-CLOCK SYM104 / SN_INV_84 + QUAD-RADAR + 6-REGIME COMPASS
 #            + ZERO-RNG BLIND EVENT HORIZON SCANNER
@@ -983,18 +1077,25 @@ SYM26_NAMES = [
     "G40_EnergyImagBispectrum",
     "G44d_TaperedCohWigner",
     "G47_SpectralBandCascade",
+    "G27A_CartanTorsion",
+    "G27D_NonAbelianHolonomy",
+    "G27E_CommutatorCurrent",
 ]
 
-SYM104_LABELS = (
-    [f"ORG|{n}" for n in SYM26_NAMES]
-    + [f"DATA_R1|{n}" for n in SYM26_NAMES]
-    + [f"LOCK|{n}" for n in SYM26_NAMES]
-    + [f"SLIP|{n}" for n in SYM26_NAMES]
+SYM29_NAMES = SYM26_NAMES
+SYM116_LABELS = (
+    [f"ORG|{n}" for n in SYM29_NAMES]
+    + [f"DATA_R1|{n}" for n in SYM29_NAMES]
+    + [f"LOCK|{n}" for n in SYM29_NAMES]
+    + [f"SLIP|{n}" for n in SYM29_NAMES]
 )
+SYM104_LABELS = SYM116_LABELS
 
-SN_INV_IDX = [1] + list(range(6, 26))
-SN_INV_84 = [base + i for base in (0, 26, 52, 78) for i in SN_INV_IDX]
-SYM_CORE_104 = list(range(104))
+SN_INV_IDX = [1] + list(range(6, 29))
+SN_INV_96 = [base + i for base in (0, 29, 58, 87) for i in SN_INV_IDX]
+SN_INV_84 = SN_INV_96
+SYM_CORE_116 = list(range(116))
+SYM_CORE_104 = SYM_CORE_116
 
 # Backwards-compatible aliases
 SYM25_NAMES = SYM26_NAMES[:25]
@@ -1031,6 +1132,9 @@ def eval_26_gears_raw(Z: np.ndarray, H: np.ndarray) -> np.ndarray:
         gear_G40_energy_imag_bispectrum(H),
         gear_G44d_tapered_coherent_wigner(H),
         gear_G47_spectral_band_cascade(H),
+        gear_G27A_cartan_torsion(H),
+        gear_G27D_nonabelian_holonomy(H),
+        gear_G27E_commutator_current(H),
     ], dtype=np.float64)
 
 
@@ -1050,6 +1154,7 @@ def eval_sym104_v60(X: np.ndarray) -> np.ndarray:
     return np.nan_to_num(np.concatenate([org, r1, lock, slip]), nan=0.0, posinf=0.0, neginf=0.0)
 
 
+eval_sym116_v604 = eval_sym104_v60
 eval_sym104_v53 = eval_sym104_v60
 eval_sym100_v52 = eval_sym104_v60
 
@@ -1375,7 +1480,7 @@ def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: b
 def _self_test():
     t0 = time.time()
     print("=" * 100)
-    print("WATCHMAKER v6.0 (THE HORIZON EDITION) — PURE-MATH CERTIFICATION & SELF-TEST")
+    print("WATCHMAKER v6.0.4 (29-GEAR G27 HORIZON EDITION) — PURE-MATH CERTIFICATION & SELF-TEST")
     print("=" * 100)
     rng = np.random.default_rng(7)
     X = rng.standard_normal((200, 6))
@@ -1386,8 +1491,8 @@ def _self_test():
     v_prm = eval_sym104_v60(X[:, perm])
     todd_err = float(np.max(np.abs(v_fwd + v_rev)))
     sn_err = float(np.max(np.abs(v_fwd[SN_INV_84] - v_prm[SN_INV_84])))
-    print(f"  Sym104 (26 Gears) T-ODD  max err : {todd_err:.2e}")
-    print(f"  SN_Inv_84         S_N-INV max err: {sn_err:.2e}")
+    print(f"  Sym116 (29 Gears) T-ODD  max err : {todd_err:.2e}")
+    print(f"  SN_Inv_96         S_N-INV max err: {sn_err:.2e}")
     assert todd_err < 1e-13 and sn_err < 1e-13
 
     for rname, rfn in [
@@ -1476,7 +1581,7 @@ def _self_test():
     assert h_fwd["peak_z"] >= 4.5
     assert z_sym_err < 1e-10 and t_mirror_err < 1e-10
 
-    print(f"\n  WATCHMAKER v6.0 (THE HORIZON EDITION) SELF-TEST PASSED in {time.time() - t0:.1f}s!")
+    print(f"\n  WATCHMAKER v6.0.4 (29-GEAR G27 HORIZON EDITION) SELF-TEST PASSED in {time.time() - t0:.1f}s!")
 
 
 if __name__ == "__main__":
