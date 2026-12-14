@@ -59,7 +59,7 @@ Watchmaker provides **three primary entry points** depending on what your data l
 | :--- | :--- | :--- | :--- |
 | **A. One continuous recording** where you want to find *when* something broke, ignited, or transitioned | `scan_event_horizon(X, win, step)` or `python3 test_my_data.py data.csv --horizon` | Exact ignition timestamp(s), 5-Face Horizon Z-scores, dominant axis & gear, and monopole vs. shock-dipole separation | Single array `(T, N)` or `(T,)` with `T >= win + 2*step` (event occupies `< 40%` of recording) |
 | **B. Comparing a baseline against new query windows** (patient baseline vs. pre-crash, healthy engine vs. aging engine, calm vs. storm) | `whole_clock_state_distance(D_base, D_query, base_recordings=X_base_list)` | Zero-label state drift via `geodesic_deg` (angular rotation), `l4_shift` ($L_4$ shift), and glitch-proof `arcsinh_shift` | **Works down to `M = 1` baseline window** when `base_recordings` is passed (`G_SelfScale`) |
-| **C. Ensemble / Cohort audit** (multiple windows or subjects from the same physical regime) | `analyze_pool_v60(windows, label)` or `python3 test_my_data.py data.csv` | Pool-level time-irreversibility (`d`, Wilcoxon $Z$, sign consistency), Quad-Radar scores, and **6-Regime Phase Compass** | `>= 6` windows (ideally `12–20+`) of shape `(T, N)` |
+| **C. Ensemble / Cohort audit** (multiple windows or subjects from the same physical regime) | `watchmaker_v60_core_audit(name, blocks, verbose=True)` or `python3 test_my_data.py data.csv` | Pool-level time-irreversibility (`d`, Wilcoxon $Z$, sign consistency), Quad-Radar scores, and **6-Regime Phase Compass** | `>= 6` windows (ideally `12–20+`) of shape `(T, N)` |
 
 ---
 
@@ -137,7 +137,7 @@ print("Self-scaled (G_SelfScale)  :", dist["self_scaled"])
 import watchmaker_v60_core as wm
 
 # windows: list of arrays, each shape (T, N)
-report = wm.analyze_pool_v60(windows, label="My_Experiment", verbose=True)
+report = wm.watchmaker_v60_core_audit("My_Experiment", windows, verbose=True)
 print("Phase Regime:", report["phase_regime"])
 ```
 
@@ -164,6 +164,7 @@ Every one of Watchmaker's 29 gears is evaluated on **four complementary mathemat
 - **`arcsinh_shift`** *(recommended default)*: Smooth, bounded-influence shift across all 96 invariants. Immune to single-gear 50$\sigma$ glitches and calibrated down to `M = 1` with `G_SelfScale`.
 - **`l4_shift`**: Fourth-root $L_4$ norm emphasizing concentrated multi-gear shifts (highest AUROC on clean physiological transitions like 125 Hz MIMIC ICU pre-crash: `0.840` at `M = 1`, `0.852–0.973` on multi-window baselines).
 - **`geodesic_deg`**: Pure angular rotation (`0°–180°`) on the unit hypersphere—completely invariant to overall arrow magnitude, ideal for detecting *regime flips* (e.g., cognitive workload, exercise load, PMU grid stability).
+- **Reading `l4_shift` vs. `arcsinh_shift` Together (Dormant-Gear Breakout Microscope):** Keep both metrics side by side. `arcsinh_shift` is your calm, bounded operational ruler, while `l4_shift` is intentionally left unfiltered as a hypersensitive breakout microscope. Whenever `l4_shift >> arcsinh_shift` (for example, `arcsinh = 1.57` while `l4_shift = 1,419`), do **not** dismiss it as noise—it means a previously silent symmetry sector (such as `G27D_NonAbelianHolonomy` on a nearly Abelian baseline) just woke up by orders of magnitude. Similarly, when `SLIP` (the other side of the coin) fires while `LOCK` looks quiet, treat it as an early-warning probe for critical slowing down, incomplete thermalization, or fragile intermittent symmetry-breaking.
 
 ### The 6-Regime Phase Compass (`classify_phase_regime`)
 Automatically classifies any ensemble into one of six physical regimes:
@@ -236,8 +237,10 @@ Import `watchmaker_v60_core as wm` (and `from gap_clock_tools import symmetric_g
     - `geodesic_deg`, `geodesic_z`, `peak_geodesic_t`, `peak_geodesic_z`
 
 ### 7.5 Ensemble Audit & Phase Compass
-- `wm.analyze_pool_v60(windows: list[np.ndarray], label: str = "", verbose: bool = True) -> dict`
-  - Runs whole-clock `SN_Inv_96`, `Sym116`, Quad-Radar (`GraphRadar`, `EnergyRadar`, `TriSynergy`, `TriInnov`), and `classify_phase_regime`.
+- `wm.watchmaker_v60_core_audit(name: str, blocks: list[np.ndarray], is_control: bool = False, verbose: bool = True) -> dict`
+  - High-level raw-windows entry point: runs whole-clock `SN_Inv_96`, `Sym116`, Quad-Radar (`GraphRadar`, `EnergyRadar`, `TriSynergy`, `TriInnov`), and `classify_phase_regime`.
+- `wm.analyze_pool_v60(D: np.ndarray, idxs, labels) -> dict`
+  - Low-level matrix scorer operating on a precomputed `(n, 116)` forward-minus-reverse array `D`.
 
 ---
 
@@ -245,7 +248,7 @@ Import `watchmaker_v60_core as wm` (and `from gap_clock_tools import symmetric_g
 
 Follow these **non-negotiable rules** whenever invoking Watchmaker in an agentic workflow:
 
-1. **NEVER isolate a single gear as a standalone pass/fail detector.** Always evaluate the full `SN_Inv_96` vector via `whole_clock_state_distance`, `scan_event_horizon`, or `analyze_pool_v60`. You may *inspect* individual gears (`dominant_gear`, top `|z_q|` gears) for mechanistic explanation, never as a cherry-picked substitute for the whole clock.
+1. **NEVER isolate a single gear as a standalone pass/fail detector.** Always evaluate the full `SN_Inv_96` vector via `whole_clock_state_distance`, `scan_event_horizon`, or `watchmaker_v60_core_audit`. You may *inspect* individual gears (`dominant_gear`, top `|z_q|` gears) for mechanistic explanation, never as a cherry-picked substitute for the whole clock.
 2. **NEVER pass `base_recordings=None` when `M < 10` if raw baseline arrays are available.** Always pass `base_recordings=X_base_list` so `G_SelfScale` eliminates small-$M$ scale collapse (confirmed down to `M = 1`).
 3. **NEVER trigger alarms on `tri_z` (`Phi_TriSynergyRadar`) alone.** `Phi_TriSynergyRadar` is retained only for backward-compatible diagnostics; it fires on conserved symplectic rings. `comp_z` intentionally uses `[sn_z, gr_z, er_z, tin_z]` (`Phi_TriInnovRadar`).
 4. **NEVER feed causally pre-processed data** (`np.diff`, `ffill`, causal IIR filters, rolling backward z-scores) into Watchmaker. If the user's pipeline contains NaNs, call `symmetric_gap_bridge(X)`. If detrending or filtering is needed, use strictly $\mathcal{T}$-even symmetric operations (`sosfiltfilt`, symmetric detrending, or FFT magnitude whitening).
@@ -271,7 +274,8 @@ Do not treat Watchmaker as a black-box scalar (`AUROC` or `peak_z` only). When d
    - `DATA_R1` leads while `ORG` is noisy $\Rightarrow$ heavy-tailed or outlier-contaminated telemetry where rank geometry rescued the signal.
 4. **Inspect Geometry vs. Magnitude (`geodesic_deg` vs. `arcsinh_shift` vs. `l4_shift`):**
    - High `geodesic_deg` + moderate `arcsinh_shift` $\Rightarrow$ **regime rotation** (the arrow rotated to a new direction/mechanism without necessarily getting louder).
-   - High `l4_shift` + low `arcsinh_shift` $\Rightarrow$ sharp, concentrated spike in a few gears (check whether it's a single-channel sensor glitch or a genuine localized resonance).
+   - High `l4_shift` + low `arcsinh_shift` $\Rightarrow$ **dormant-gear or symmetry-sector breakout** (or a sharp single-channel spike). Do **not** blindly suppress it: inspect the top `|z_q|` gears across all 4 coin faces (`ORG`, `DATA_R1`, `LOCK`, `SLIP`). If all 4 faces move coherently with the same physical sign (e.g., `G27D` breaking out off an Abelian subspace), you have discovered a real dimensional/symmetry breakout; if only one channel glitches incoherently, rely on `arcsinh_shift`.
+   - `SLIP` firing while `LOCK` is quiet $\Rightarrow$ check for critical slowing down, incomplete Monte Carlo thermalization, or pre-transition micro-bursts before declaring equilibrium.
    - Both `arcsinh_shift` and `l4_shift` elevated $\Rightarrow$ broad, whole-clock state departure.
 
 ---
