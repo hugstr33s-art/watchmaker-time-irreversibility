@@ -1,13 +1,20 @@
-# Watchmaker v6.0.5 (Geodesic Horizon Edition) — Zero-Training, Symmetry-Certified Time-Irreversibility Clock
+# Watchmaker v6.0.6 (Hardened Geodesic Horizon Edition) — Zero-Training, Symmetry-Certified Time-Irreversibility Clock
+
+> **Full User's Manual (Humans & AI Agents):** See **[`USER_MANUAL.md`](USER_MANUAL.md)** for complete step-by-step directions, decision matrices, $\mathcal{T}$-even pre-processing rules, and an AI/Autonomous Agent programmatic integration & diagnostic protocol.
 
 > **IMPORTANT — Watchmaker Functions Only as a Whole Clock (Do Not Isolate Individual Gears):**  
-> Watchmaker is designed and verified strictly as **one complete, integrated 29-gear / 96-invariant (`Sym116` / `SN_Inv_96`) clock** operating together with its Quad-Radar Suite, 6-Regime Phase Compass, and 5-Face Event Horizon Scanner. **Individual gears are NOT intended to be extracted, evaluated, or used outside the full clock.** Different physical regimes activate different coupled gears and opposite sign/channel rotations across `DATA_R1`, `ORG`, `LOCK`, and `SLIP`; pulling out a single gear in isolation will routinely miss real transitions or look silent and give the false impression that the clock is broken. Always run and interpret the **whole clock together** (`eval_sym116_v605` + `analyze_pool_v60` / `scan_event_horizon` / `whole_clock_state_distance` across full `SN_Inv_96` state geometry).
+> Watchmaker is designed and verified strictly as **one complete, integrated 29-gear / 96-invariant (`Sym116` / `SN_Inv_96`) clock** operating together with its Quad-Radar Suite, 6-Regime Phase Compass, and 5-Face Event Horizon Scanner. **Individual gears are NOT intended to be extracted, evaluated, or used outside the full clock.** Different physical regimes activate different coupled gears and opposite sign/channel rotations across `DATA_R1`, `ORG`, `LOCK`, and `SLIP`; pulling out a single gear in isolation will routinely miss real transitions or look silent and give the false impression that the clock is broken. Always run and interpret the **whole clock together** (`eval_sym104_v60` / `eval_sym116_v606` + `analyze_pool_v60` / `scan_event_horizon` / `whole_clock_state_distance` across full `SN_Inv_96` state geometry).
 
 ## Watchmaker v6.0 ("The Horizon Edition") — Pure Math Upgrade
 - **`watchmaker_v60_core.py` (100% Standalone, Zero RNG, Zero Learned Weights):**
   - **Quad-Radar Suite:** Adds **`Phi_TriInnovRadar`** (exact $\mathcal{T}$-even two-sided linear ridge residual, `T-EVEN = 1.11e-16`, `Z2-EVEN = 0`, `S_N-INV = 8.33e-17`) alongside `GraphRadar_v3.4_DualPeakCap`, `Phi_EnergyRadar`, and `Phi_TriSynergyRadar`, cleanly separating conserved symplectic rings & crystalline periodic waves from irreducible 3-body XOR innovation.
   - **6-Regime Universal Phase Compass (`classify_phase_regime`):** Maps any system automatically into Equilibrium, Crystalline Wave, Conserved Circulation / 3-Wave Triad, Pure Dissipative Arrow (with signed Direct/Inverse `G47` cascade direction), Irreducible 3-Body XOR Chaos, or Edge of Chaos / Driven Complex Computation.
   - **Zero-RNG Blind Event Horizon Scanner (`scan_event_horizon`):** Pinpoints exact ignition timestamps in a **single continuous recording** (`python3 test_my_data.py data.csv --horizon`) with exact bit-for-bit time-reversal covariance (`peak_z_err = 0.00`, `t_mirror_err = 0.00`).
+  - **v6.0.6 ("Hardened Geodesic Horizon Edition") 9-Round Red/Blue Pure-Math Upgrade (Passes 310–320, Zero RNG, 1,635 Core Lines):**
+    - **`G_SelfScale` Internal Sub-Clock Ruler (`whole_clock_self_scale` + Coin-Face `|SLIP|` Floor):** Eliminates the Small-$M$ baseline floor down to **`M = 1`** (`T-even = 2.25e-14`), paired with predictive factor $\sqrt{1+1/M}$ and glitch-proof **`arcsinh_shift`** (real 125 Hz $\to$ 25 Hz MIMIC ICU Strict LOSegO at **`M = 1`**: `L4 AUROC = 0.840`, $p = 4.7 \times 10^{-9}$; `M = 2`: `0.877`; `M = 5`/All: `L4 = 0.852`, `arcsinh = 0.830`).
+    - **Exact Zero-Centered $\mathcal{T}$-Odd `D_sn` + Multi-Scale Local Dipole `mono_share` (`scan_event_horizon`):** Standardizes strictly $\mathcal{T}$-odd `D_sn` around its true physical equilibrium (`0.0`) using exact non-overlapping lag-`R0` fluctuation scaling and multi-scale dipole coherence ($R \in \{R_0, 2R_0, 3R_0\}$), cutting 12-control `SN_Inv_96` FP to **`0/66` excl. chirp (`2/72` total)**, Composite FP to **`4/72`** (down 75% from v6.0.5's `16/72`), and Face-5 Geodesic FP to **`0/72`** (`peak_z_err = 0.00e+00`, `mono_share_err = 2.22e-16`).
+    - **Exact $O(N)$ Rotation Invariance (`prep_isotropic_on`):** All 12 `G27A/D/E` channels certified to **`8.24e-18`** under arbitrary $O(N)$ rotations on non-isotropic data, while the other 84 `SN_Inv_96` channels remain strictly invariant to arbitrary `200×` per-channel scale mismatches.
+    - **Clean `comp_z` & `env_asym`:** Superseded `TriSynergy` removed from `comp_z` (now `[sn_z, gr_z, er_z, tin_z]`), with strictly $\mathcal{T}$-covariant `env_asym` diagnostic (`1.07e-16`).
   - **v6.0.5 ("Geodesic Horizon Edition") Pure-Math Upgrade (Zero Parameters, Zero Weights, Zero RNG, 100% Backward-Compatible):**
     - **Face 5 Whole-Clock Geodesic Rotation Horizon (`scan_event_horizon`):** Computes the great-circle angular rotation (`geodesic_deg`) and robust MAD Z-score (`geodesic_z`) of the normalized 96-invariant `SN_Inv_96` state vector on the unit hypersphere relative to the recording's median direction (certified exact $\mathcal{T}$-covariant: `deg_err = 0.00e+00`, `z_err = 1.22e-15`, `t_mirror_err = 0.00e+00`).
     - **Whole-Clock State Distance (`whole_clock_state_distance(D_base, D_query, idxs=SN_INV_96)`):** Returns exact $\mathcal{T}$-even, $S_N$-invariant `geodesic_deg` (hypersphere rotation) and `l4_shift` (RMS-MAD standardized $L_4$ magnitude shift) for zero-label baseline-vs-query drift detection (`geo_err = 7.82e-13`, `l4_err = 2.80e-14`).
@@ -22,7 +29,7 @@
 
 Watchmaker v5.2 is a closed-form, zero-training suite of **25 symmetry-certified time-irreversibility observables** (`Sym100` / `SN_Inv_80`) paired with `GraphRadar_v3.4_DualPeakCap` and a strictly $\mathcal{T}$-even 4-scale Renormalization-Group 1D lift.
 
-> **Whole-Clock Reminder:** The v5.2/v5.3/v6.0.x lineage shares the same architectural rule—never strip out an individual gear as a standalone metric; always read the complete symmetry-certified ensemble (`SN_Inv_96` in v6.0.5, `SN_Inv_80` in v5.2) together with the Quad-Radar and Phase Compass.
+> **Whole-Clock Reminder:** The v5.2/v5.3/v6.0.x lineage shares the same architectural rule—never strip out an individual gear as a standalone metric; always read the complete symmetry-certified ensemble (`SN_Inv_96` in v6.0.6, `SN_Inv_80` in v5.2) together with the Quad-Radar and Phase Compass.
 
 Every observable adheres to strict deterministic rails:
 - **Zero learned weights, zero training, zero waveform templates, zero histogram binning, zero RNG, and zero hard kinks.**
@@ -75,10 +82,10 @@ Evaluated strictly using the **whole `SN_Inv_96` clock** (zero training, zero do
 
 | Domain & Public Archive | Whole-Clock Result | Spectral Clone FP |
 | :--- | :--- | :--- |
-| **ICU 125 Hz → 25 Hz Pulse-Wave Pre-Crash** (PhysioNet `mimicdb`, 5 AHE patients, `ABP + ECG`, 15 min pre-crash while `ABPmean >= 68 mmHg`) | Base `SEEN -2.10 → REAL* +1.46`; **Unsup L4 `AUROC = 0.973`** ($p = 3.21 	imes 10^{-11}$); **Unsup Geodesic `0.673`** ($p = 1.54 	imes 10^{-2}$); **LOSO unseen `0.893`** ($p = 3.53 	imes 10^{-8}$, $d = +1.63$) | **0** (`MISS +0.49`) |
-| **ICU 125 Hz → 25 Hz Active Crash** (PhysioNet `mimicdb`, `ABPmean <= 60 mmHg`) | Base `SEEN -2.10 → REAL* +1.25`; **Unsup L4 `AUROC = 0.859`** ($p = 4.64 	imes 10^{-7}$); **Unsup Geodesic `0.701`** ($p = 4.87 	imes 10^{-3}$) | **0** (`MISS -0.51`) |
-| **Fusion Tokamak Pre-Quench** (UKAEA `FAIR-MAST`, 200 stable vs 200 shots 100 ms pre-quench, 10ch blind to plasma current `Ip`) | Pool `REAL* +2.10 → SEEN +3.41`; **5-fold CV `AUROC = 0.822`** ($p = 6.99 	imes 10^{-29}$); single-shot blind Magnitude Horizon **`0.722`** ($p = 3.18 	imes 10^{-3}$) | **0** (`MISS +0.43`) |
-| **Power-Grid PMU Stability** (`pmuBAGE`, 3-substation spatial 6ch V+F, $n=80/80$) | Pool `MISS -0.23 → REAL* +2.31`; **5-fold CV `AUROC = 0.948`** ($p = 1.25 	imes 10^{-22}$); continuous 20 s blind **Face-5 Geodesic Horizon `0.650`** ($p = 0.047$) | **0** (`MISS +0.38`) |
+| **ICU 125 Hz → 25 Hz Pulse-Wave Pre-Crash** (PhysioNet `mimicdb`, 5 AHE patients, `ABP + ECG`, 15 min pre-crash while `ABPmean >= 68 mmHg`) | Base `SEEN -2.10 → REAL* +1.46`; **Unsup L4 `AUROC = 0.973`** ($p = 3.21 \times 10^{-11}$); **Unsup Geodesic `0.673`** ($p = 1.54 \times 10^{-2}$); **LOSO unseen `0.893`** ($p = 3.53 \times 10^{-8}$, $d = +1.63$) | **0** (`MISS +0.49`) |
+| **ICU 125 Hz → 25 Hz Active Crash** (PhysioNet `mimicdb`, `ABPmean <= 60 mmHg`) | Base `SEEN -2.10 → REAL* +1.25`; **Unsup L4 `AUROC = 0.859`** ($p = 4.64 \times 10^{-7}$); **Unsup Geodesic `0.701`** ($p = 4.87 \times 10^{-3}$) | **0** (`MISS -0.51`) |
+| **Fusion Tokamak Pre-Quench** (UKAEA `FAIR-MAST`, 200 stable vs 200 shots 100 ms pre-quench, 10ch blind to plasma current `Ip`) | Pool `REAL* +2.10 → SEEN +3.41`; **5-fold CV `AUROC = 0.822`** ($p = 6.99 \times 10^{-29}$); single-shot blind Magnitude Horizon **`0.722`** ($p = 3.18 \times 10^{-3}$) | **0** (`MISS +0.43`) |
+| **Power-Grid PMU Stability** (`pmuBAGE`, 3-substation spatial 6ch V+F, $n=80/80$) | Pool `MISS -0.23 → REAL* +2.31`; **5-fold CV `AUROC = 0.948`** ($p = 1.25 \times 10^{-22}$); continuous 20 s blind **Face-5 Geodesic Horizon `0.650`** ($p = 0.047$) | **0** (`MISS +0.38`) |
 | **Volcanic Seismic Boundary** (IRIS Kilauea 3-axis, 2 Hz) | Honest sampling boundary: `0.630` pre-eruptive, `0.550` active (`HV.DEVL` `SLIP Z = 17.2` at 14:42 UTC, 1.5 min pre-breakout; 2 Hz block-mean washes out 1–10 Hz tremor) | **0** |
 
 - **Pulse-Wave Sampling Lesson (Pass 305 vs Pass 309):** On 1 Hz rounded ICU numerics, 15-min pre-crash normotensive warning stalled at `0.502` because 1 Hz averaging strips out the arterial systolic upstroke, dicrotic notch, and beat-to-beat baroreflex; restoring 125 Hz → 25 Hz `ABP + ECG` lifted the exact same AHE patients to **Unsup L4 `0.973`** and **LOSO unseen `0.893`**. During active shock (`<= 60 mmHg`), individual patients diverge along heterogeneous hemodynamic trajectories (`LOSO 0.546`), making within-patient unsupervised baseline tracking (`L4 0.859`, `Geodesic 0.701`) essential.
@@ -100,7 +107,8 @@ Run `python3 watchmaker_v53_core.py` to verify all 104 channels + Tri-Radar symm
 
 | Path | Role |
 | :--- | :--- |
-| `watchmaker_v60_core.py` | **Current Core — Watchmaker v6.0.5 ("Geodesic Horizon Edition"):** standalone 29-gear (`Sym116` / `SN_Inv_96`) clock, Quad-Radar, 6-Regime Phase Compass, 5-Face Event Horizon Scanner (incl. Face-5 Geodesic Rotation), and `whole_clock_state_distance`. |
+| `watchmaker_v60_core.py` | **Current Core — Watchmaker v6.0.6 ("Hardened Geodesic Horizon Edition"):** standalone 29-gear (`Sym116` / `SN_Inv_96`) clock, Quad-Radar, 6-Regime Phase Compass, 5-Face Event Horizon Scanner, `G_SelfScale`, and `whole_clock_state_distance`. |
+| `USER_MANUAL.md` | **Complete User's Manual** with Part I (Human User Guide, CLI/Python recipes, $\mathcal{T}$-even pre-processing, honest boundaries) and Part II (AI & Autonomous Agent programmatic contract, guardrails, and internal-clock diagnostic protocol). |
 | `test_my_data.py` | CLI runner for whole-clock multi-block audits and single-recording `--horizon` scans on CSV/TSV/NPY data. |
 | `gap_clock_tools.py` | Strictly $\mathcal{T}$-even symmetric gap bridging (`symmetric_gap_bridge`) for missing/NaN telemetry. |
 | `real_ligo_gwosc_horizon_demo.py` | Live GWOSC LIGO Event Horizon Scanner demo (generates `figures/soren_v602_real_gw_trio_atlas.png`). |
@@ -115,10 +123,10 @@ Run `python3 watchmaker_v53_core.py` to verify all 104 channels + Tri-Radar symm
 ```bash
 pip install -r requirements.txt
 
-# 1. Verify exact machine-precision symmetries & 5-face Geodesic Horizon on Watchmaker v6.0.5 (~6s)
+# 1. Verify exact machine-precision symmetries & 5-face Geodesic Horizon on Watchmaker v6.0.6 (~6.7s)
 python3 watchmaker_v60_core.py
 
-# 2. Run Watchmaker v6.0.5 whole-clock audit or 5-face Event Horizon Scanner on your own CSV/TSV/NPY
+# 2. Run Watchmaker v6.0.6 whole-clock audit or 5-face Event Horizon Scanner on your own CSV/TSV/NPY
 python3 test_my_data.py your_data.csv --block 180 --skip-header 1
 python3 test_my_data.py your_data.csv --horizon --win 200 --step 40 --skip-header 1
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 ================================================================================
-WATCHMAKER v6.0.5 (GEODESIC HORIZON EDITION) STANDALONE CORE — 29 SYMMETRY-CUBE GEARS (Sym116 / SN_Inv_96) + QUAD-RADAR SUITE +
+WATCHMAKER v6.0.6 (HARDENED GEODESIC HORIZON EDITION) STANDALONE CORE — 29 SYMMETRY-CUBE GEARS (Sym116 / SN_Inv_96) + QUAD-RADAR SUITE +
 5-FACE CRYSTAL EVENT HORIZON SCANNER (WITH WHOLE-CLOCK GEODESIC ROTATION) + WHOLE-CLOCK STATE DISTANCE
 
 IMPORTANT — WHOLE-CLOCK OPERATION ONLY:
@@ -60,6 +60,15 @@ def prep_global_smooth(X: np.ndarray) -> np.ndarray:
     s = np.std(Xc, axis=0, keepdims=True)
     safe_s = np.where(s > 0.0, s, 1.0)
     return np.arcsinh(np.where(s > 0.0, Xc / safe_s, 0.0))
+
+
+def prep_isotropic_on(X: np.ndarray) -> np.ndarray:
+    """Isotropic O(N)-equivariant, T-EVEN, Z2-ODD, S_N-EQUIV, scale/shift-invariant preprocessor."""
+    X = np.asarray(X, dtype=np.float64)
+    Xc = X - np.mean(X, axis=0, keepdims=True)
+    r = np.linalg.norm(Xc, axis=1)
+    scale = float(np.hypot(np.median(r) * 1.4826, 0.25 * np.sqrt(np.mean(r * r)))) + 1e-12
+    return Xc / scale
 
 
 def raw_local_attn(Z: np.ndarray) -> np.ndarray:
@@ -1109,7 +1118,8 @@ SN_INV_80 = SN_INV_84
 SYM_CORE_100 = SYM_CORE_104
 
 
-def eval_26_gears_raw(Z: np.ndarray, H: np.ndarray) -> np.ndarray:
+def eval_26_gears_raw(Z: np.ndarray, H: np.ndarray, H_iso: np.ndarray = None) -> np.ndarray:
+    Hi = H if H_iso is None else H_iso
     return np.array([
         gear_G11_poynting_helicity(Z),
         gear_G12_smooth_odd_pomeau(Z),
@@ -1137,9 +1147,9 @@ def eval_26_gears_raw(Z: np.ndarray, H: np.ndarray) -> np.ndarray:
         gear_G40_energy_imag_bispectrum(H),
         gear_G44d_tapered_coherent_wigner(H),
         gear_G47_spectral_band_cascade(H),
-        gear_G27A_cartan_torsion(H),
-        gear_G27D_nonabelian_holonomy(H),
-        gear_G27E_commutator_current(H),
+        gear_G27A_cartan_torsion(Hi),
+        gear_G27D_nonabelian_holonomy(Hi),
+        gear_G27E_commutator_current(Hi),
     ], dtype=np.float64)
 
 
@@ -1150,10 +1160,12 @@ def eval_sym104_v60(X: np.ndarray) -> np.ndarray:
         raise ValueError(f"Expected 2D array (T, N>=2), got {X.shape}")
     Z = prep_unit_channels(X)
     H = prep_global_smooth(X)
-    org = eval_26_gears_raw(Z, H)
+    H_iso = prep_isotropic_on(X)
+    org = eval_26_gears_raw(Z, H, H_iso)
     W_z = raw_local_attn(Z)
     W_h = raw_local_attn(H)
-    r1 = eval_26_gears_raw(W_z @ Z, W_h @ H)
+    W_iso = raw_local_attn(H_iso)
+    r1 = eval_26_gears_raw(W_z @ Z, W_h @ H, W_iso @ H_iso)
     lock = 0.5 * (org + r1)
     slip = 0.5 * (org - r1)
     return np.nan_to_num(np.concatenate([org, r1, lock, slip]), nan=0.0, posinf=0.0, neginf=0.0)
@@ -1161,6 +1173,7 @@ def eval_sym104_v60(X: np.ndarray) -> np.ndarray:
 
 eval_sym116_v604 = eval_sym104_v60
 eval_sym116_v605 = eval_sym104_v60
+eval_sym116_v606 = eval_sym104_v60
 eval_sym104_v53 = eval_sym104_v60
 eval_sym100_v52 = eval_sym104_v60
 
@@ -1358,25 +1371,61 @@ def _robust_mad_z(arr: np.ndarray, two_sided: bool = False) -> np.ndarray:
     return np.abs(z) if two_sided else z
 
 
-def whole_clock_state_distance(D_base: np.ndarray, D_query: np.ndarray, idxs=SN_INV_96):
+def whole_clock_self_scale(X: np.ndarray, n_sub: int = 5, idxs=SN_INV_96) -> np.ndarray:
+    """
+    Watchmaker G_SelfScale (Zero-Parameter, Zero-RNG, Strictly T-EVEN, S_N-INV):
+    Looks INSIDE a single baseline recording X (T, N) using a symmetric grid of `n_sub`
+    overlapping sub-windows of length L = floor(2*T/3), evaluates the whole clock on each,
+    and rescales their RMS-MAD spread by sqrt(L/T) to estimate full-window fluctuation scale
+    even when M_base = 1.
+    """
+    X2 = ensure_2d_teven(X)
+    T = len(X2)
+    if T < 60:
+        return np.zeros(len(idxs) if idxs is not None else 116, dtype=np.float64)
+    L = max(40, (2 * T) // 3)
+    if (T - L) % 2 == 1 and L > 40:
+        L -= 1
+    starts = np.round(np.linspace(0, T - L, n_sub)).astype(int)
+    D_sub = np.array([eval_sym104_v60(X2[s : s + L]) for s in starts], dtype=np.float64)
+    if idxs is not None:
+        D_sub = D_sub[:, idxs]
+    D_sub = np.nan_to_num(D_sub, nan=0.0, posinf=0.0, neginf=0.0)
+    med = np.median(D_sub, axis=0)
+    dev = D_sub - med
+    mad_s = np.median(np.abs(dev), axis=0) * 1.4826
+    rms_s = np.sqrt(np.mean(dev * dev, axis=0))
+    return np.hypot(mad_s, 0.25 * rms_s) * np.sqrt(float(L) / float(T))
+
+
+def _coin_face_slip_scale(D_full_116: np.ndarray) -> np.ndarray:
+    """Zero-extra-cost Coin-Face |SLIP| = 0.5*|ORG - DATA_R1| fluctuation floor across SN_Inv_96."""
+    B = np.nan_to_num(np.atleast_2d(np.asarray(D_full_116, dtype=np.float64)), nan=0.0, posinf=0.0, neginf=0.0)
+    slip_vals = np.abs(B[:, [87 + g for g in SN_INV_IDX]])
+    slip_gear = np.sqrt(np.mean(slip_vals ** 2, axis=0))
+    return np.tile(slip_gear, 4)
+
+
+def whole_clock_state_distance(D_base: np.ndarray, D_query: np.ndarray, idxs=SN_INV_96, base_recordings=None):
     """
     Zero-parameter, zero-weight, zero-RNG whole-clock state distance between a
     baseline ensemble D_base (M, 116 or M, |idxs|) and query window(s) D_query (K, 116 or K, |idxs|).
-    Returns:
-      - geodesic_deg : great-circle angular rotation (degrees) on the SN_Inv_96 unit hypersphere
-      - l4_shift     : RMS-MAD standardized L4 whole-clock magnitude shift across SN_Inv_96
-    Both quantities are strictly T-even and S_N-invariant.
+    Optionally accepts `base_recordings` (list of raw baseline arrays X_1..X_M) to activate
+    Watchmaker's internal G_SelfScale sub-clock ruler, eliminating the Small-M floor down to M = 1.
+    Returns strictly T-even, S_N-invariant geodesic_deg, l4_shift, and glitch-proof arcsinh_shift.
     """
-    B = np.atleast_2d(np.asarray(D_base, dtype=np.float64))
-    Q = np.atleast_2d(np.asarray(D_query, dtype=np.float64))
+    B_raw = np.atleast_2d(np.asarray(D_base, dtype=np.float64))
+    Q_raw = np.atleast_2d(np.asarray(D_query, dtype=np.float64))
+    has_full116 = (B_raw.shape[1] == 116 and idxs is SN_INV_96)
     if idxs is not None:
         max_idx = int(np.max(idxs))
-        if B.shape[1] > max_idx:
-            B = B[:, idxs]
-        if Q.shape[1] > max_idx:
-            Q = Q[:, idxs]
+        B = B_raw[:, idxs] if B_raw.shape[1] > max_idx else B_raw
+        Q = Q_raw[:, idxs] if Q_raw.shape[1] > max_idx else Q_raw
+    else:
+        B, Q = B_raw, Q_raw
     B = np.nan_to_num(B, nan=0.0, posinf=0.0, neginf=0.0)
     Q = np.nan_to_num(Q, nan=0.0, posinf=0.0, neginf=0.0)
+    M = len(B)
 
     # 1. Whole-Clock Geodesic Angle (degrees) on the unit hypersphere
     med_dir = np.median(B, axis=0)
@@ -1384,18 +1433,40 @@ def whole_clock_state_distance(D_base: np.ndarray, D_query: np.ndarray, idxs=SN_
     Uq = Q / (np.linalg.norm(Q, axis=1, keepdims=True) + 1e-12)
     geodesic_deg = np.degrees(np.arccos(np.clip(Uq @ u0, -1.0, 1.0)))
 
-    # 2. Whole-Clock L4 Standardized Shift (using exact v6.0.3+ RMS-MAD floor)
+    # 2. Whole-Clock Standardized Shift with exact predictive factor sqrt(1 + 1/M) + G_SelfScale
     med = np.median(B, axis=0)
     dev_b = B - med
     mad_s = np.median(np.abs(dev_b), axis=0) * 1.4826
     rms_s = np.sqrt(np.mean(dev_b * dev_b, axis=0))
-    scale = np.hypot(mad_s, 0.25 * rms_s) + 1e-12
+    pred_fac = np.sqrt(1.0 + 1.0 / max(1, M))
+    outer_sc = np.hypot(mad_s, 0.25 * rms_s) * pred_fac
+
+    slip_sc = _coin_face_slip_scale(B_raw) * pred_fac if has_full116 else np.zeros_like(outer_sc)
+    w_out = float(M - 1) / float(M + 1)
+
+    if base_recordings is not None and len(base_recordings) > 0:
+        int_sc = np.sqrt(np.mean([whole_clock_self_scale(x, idxs=idxs) ** 2 for x in base_recordings], axis=0)) * pred_fac
+        int_floor = np.hypot(int_sc, 0.5 * slip_sc)
+        scale = np.sqrt(w_out * (outer_sc ** 2) + (1.0 - w_out) * (int_floor ** 2)) + 1e-12
+        self_scaled = True
+    elif has_full116:
+        scale = np.sqrt(w_out * (outer_sc ** 2) + (1.0 - w_out) * (slip_sc ** 2)) + 1e-12
+        self_scaled = False
+    else:
+        scale = outer_sc + 1e-12
+        self_scaled = False
+
     z_q = (Q - med) / scale
     l4_shift = np.mean(z_q ** 4, axis=1) ** 0.25
+    arcsinh_shift = np.mean(np.arcsinh(np.abs(z_q)), axis=1)
 
     return {
         "geodesic_deg": geodesic_deg,
         "l4_shift": l4_shift,
+        "arcsinh_shift": arcsinh_shift,
+        "baseline_n": int(M),
+        "self_scaled": self_scaled,
+        "small_baseline_warning": bool((M < 10) and (not self_scaled)),
     }
 
 
@@ -1427,6 +1498,7 @@ def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: b
     er_v = np.zeros(n_win, dtype=np.float64)
     tri_v = np.zeros(n_win, dtype=np.float64)
     tin_v = np.zeros(n_win, dtype=np.float64)
+    env_asym = np.zeros(n_win, dtype=np.float64)
 
     for i, s in enumerate(starts):
         seg = X2[s : s + win_eff]
@@ -1436,6 +1508,10 @@ def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: b
         er_v[i] = probe_energy_radar_v53(seg)
         tri_v[i] = probe_tri_synergy_radar_v53(seg)
         tin_v[i] = probe_tri_innov_radar_v60(seg)
+        h_mid = len(seg) // 2
+        rms_l = float(np.sqrt(np.mean(seg[:h_mid] ** 2)))
+        rms_r = float(np.sqrt(np.mean(seg[-h_mid:] ** 2)))
+        env_asym[i] = abs(rms_r - rms_l) / (rms_r + rms_l + 1e-12)
 
     def _sym_smooth3(v: np.ndarray) -> np.ndarray:
         if len(v) < 3:
@@ -1446,19 +1522,36 @@ def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: b
     def _fisher_z(r: np.ndarray) -> np.ndarray:
         return np.arctanh(np.clip(r, -0.999, 0.999))
 
-    # Signed robust Z per gear, followed by exact Monopole/Dipole partition of unity:
-    #   z_mono = |z_signed| * coh       (sustained T-odd arrow of time)
-    #   z_dip  = |z_signed| * (1 - coh) (time-symmetric shock / edge dipole)
-    z_signed = np.column_stack([_robust_mad_z(D_sn[:, j], two_sided=False) for j in range(D_sn.shape[1])])
-    R_dip = min((n_win - 1) // 2, max(1, int(np.ceil(win / float(step)))))
+    # Signed zero-centered Z per strictly T-odd gear (true equilibrium center = 0.0,
+    # scaled by exact T-even non-overlapping lag-R0 fluctuation scale), followed by
+    # multi-scale Monopole/Dipole partition of unity:
+    #   z_mono = |z_signed| * coh^2       (sustained T-odd arrow of time)
+    #   z_dip  = |z_signed| * (1 - coh^2) (time-symmetric shock / edge dipole)
+    R0 = max(1, int(np.ceil(win / float(step))))
+    def _lag_fluct_scale(arr: np.ndarray, lag: int) -> float:
+        if len(arr) > lag + 2:
+            d = arr[lag:] - arr[:-lag]
+            mad_d = float(np.median(np.abs(d))) * 1.4826 / np.sqrt(2.0)
+            rms_d = float(np.sqrt(np.mean(d * d))) / np.sqrt(2.0)
+            return float(np.hypot(mad_d, 0.25 * rms_d)) + 1e-12
+        dev = arr - float(np.median(arr))
+        mad_s = float(np.median(np.abs(dev))) * 1.4826
+        rms_s = float(np.sqrt(np.mean(dev * dev)))
+        return float(np.hypot(mad_s, 0.25 * rms_s)) + 1e-12
+    sc0 = np.array([_lag_fluct_scale(D_sn[:, j], R0) for j in range(D_sn.shape[1])], dtype=np.float64)
+    z_signed = D_sn / sc0
+    dip_scales = sorted(set(min((n_win - 1) // 2, R0 * m) for m in (1, 2, 3)))
     z_mono = np.zeros_like(z_signed)
     z_dip = np.zeros_like(z_signed)
     for i in range(n_win):
-        c = min(max(i, R_dip), n_win - 1 - R_dip)
-        blk = z_signed[c - R_dip : c + R_dip + 1]
-        coh = np.abs(np.sum(blk, axis=0)) / (np.sum(np.abs(blk), axis=0) + 1e-12)
+        coh_min = np.ones(z_signed.shape[1], dtype=np.float64)
+        for R_s in dip_scales:
+            c = min(max(i, R_s), n_win - 1 - R_s)
+            blk = z_signed[c - R_s : c + R_s + 1]
+            coh_r = np.abs(np.sum(blk, axis=0)) / (np.sum(np.abs(blk), axis=0) + 1e-12)
+            coh_min = np.minimum(coh_min, coh_r)
         az = np.abs(z_signed[i])
-        coh2 = coh * coh
+        coh2 = coh_min * coh_min
         z_mono[i] = az * coh2
         z_dip[i] = az * (1.0 - coh2)
 
@@ -1472,7 +1565,8 @@ def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: b
     sn_slip_raw = np.sqrt(np.mean(z_mono[:, slip_pos] ** 2, axis=1))
     dip_raw = np.sqrt(np.mean(z_dip[:, bulk_pos] ** 2, axis=1))
 
-    sn_z = _robust_mad_z(sn_bulk_raw, two_sided=False)
+    mono_share = (sn_bulk_raw ** 2) / (sn_bulk_raw ** 2 + dip_raw ** 2 + 1e-12)
+    sn_z = _robust_mad_z(sn_bulk_raw, two_sided=False) * mono_share
     slip_halo_z = _robust_mad_z(sn_slip_raw, two_sided=False)
     dipole_z = _robust_mad_z(dip_raw, two_sided=False)
     gr_z = _robust_mad_z(_sym_smooth3(_fisher_z(gr_v)), two_sided=False)
@@ -1480,8 +1574,8 @@ def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: b
     tri_z = _robust_mad_z(_sym_smooth3(_fisher_z(tri_v)), two_sided=False)
     tin_z = _robust_mad_z(_sym_smooth3(_fisher_z(tin_v)), two_sided=False)
 
-    axis_names = ["SN_Inv_84", "GraphRadar", "EnergyRadar", "TriSynergy", "TriInnov"]
-    all_z = np.column_stack([sn_z, gr_z, er_z, tri_z, tin_z])
+    axis_names = ["SN_Inv_96", "GraphRadar", "EnergyRadar", "TriInnov"]
+    all_z = np.column_stack([sn_z, gr_z, er_z, tin_z])
     comp_z = np.max(all_z, axis=1)
     peak_i = int(np.argmax(comp_z))
     dom_ax_i = int(np.argmax(all_z[peak_i]))
@@ -1515,6 +1609,8 @@ def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: b
         "dominant_axis": dom_axis,
         "dominant_gear": dom_gear,
         "sn_z": sn_z,
+        "mono_share": mono_share,
+        "env_asym": env_asym,
         "gr_z": gr_z,
         "er_z": er_z,
         "tri_z": tri_z,
@@ -1540,7 +1636,7 @@ def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: b
 def _self_test():
     t0 = time.time()
     print("=" * 100)
-    print("WATCHMAKER v6.0.5 (GEODESIC HORIZON EDITION) — PURE-MATH CERTIFICATION & SELF-TEST")
+    print("WATCHMAKER v6.0.6 (HARDENED GEODESIC HORIZON EDITION) — PURE-MATH CERTIFICATION & SELF-TEST")
     print("=" * 100)
     rng = np.random.default_rng(7)
     X = rng.standard_normal((200, 6))
@@ -1551,9 +1647,20 @@ def _self_test():
     v_prm = eval_sym104_v60(X[:, perm])
     todd_err = float(np.max(np.abs(v_fwd + v_rev)))
     sn_err = float(np.max(np.abs(v_fwd[SN_INV_84] - v_prm[SN_INV_84])))
+    v_z2 = eval_sym104_v60(-X)
+    z2_even_n = sum(abs(v_fwd[i] - v_z2[i]) < 1e-12 for i in SN_INV_96)
+    z2_odd_n = sum(abs(v_fwd[i] + v_z2[i]) < 1e-12 for i in SN_INV_96)
     print(f"  Sym116 (29 Gears) T-ODD  max err : {todd_err:.2e}")
-    print(f"  SN_Inv_96         S_N-INV max err: {sn_err:.2e}")
-    assert todd_err < 1e-13 and sn_err < 1e-13
+    print(f"  SN_Inv_96         S_N-INV max err: {sn_err:.2e} | Exact Z2 parity: {z2_even_n} even + {z2_odd_n} odd (0 mixed)")
+    assert todd_err < 1e-13 and sn_err < 1e-13 and (z2_even_n + z2_odd_n == len(SN_INV_96))
+    Q_on, _ = np.linalg.qr(rng.standard_normal((6, 6)))
+    X_aniso = X * np.array([1.0, 4.0, 0.3, 9.0, 0.7, 2.5])
+    v_an0 = eval_sym104_v60(X_aniso)
+    v_anr = eval_sym104_v60(X_aniso @ Q_on)
+    g27_all_idx = [i for i, lbl in enumerate(SYM116_LABELS) if "|G27" in lbl]
+    on_g27_err = float(np.max(np.abs(v_an0[g27_all_idx] - v_anr[g27_all_idx])))
+    print(f"  G27A/D/E (All 12) O(N)-INV err   : {on_g27_err:.2e}")
+    assert on_g27_err < 1e-13
 
     for rname, rfn in [
         ("GraphRadar_v3.4", probe_graph_radar_v52),
@@ -1640,11 +1747,15 @@ def _self_test():
     geo_z_err = float(np.max(np.abs(h_fwd["geodesic_z"] - h_rev["geodesic_z"][::-1])))
     geo_t_err = abs((h_fwd["peak_geodesic_t"] + h_rev["peak_geodesic_t"]) - (len(stream) - 1))
     print(f"    Horizon Exact T-Covariance : peak_z_err={z_sym_err:.2e} | t_mirror_err={t_mirror_err:.2e}")
+    ms_err = float(np.max(np.abs(h_fwd["mono_share"] - h_rev["mono_share"][::-1])))
+    ea_err = float(np.max(np.abs(h_fwd["env_asym"] - h_rev["env_asym"][::-1])))
     print(f"    Face-5 Geodesic T-Covar    : deg_err={geo_deg_err:.2e} | z_err={geo_z_err:.2e} | t_mirror_err={geo_t_err:.2e}")
+    print(f"    MonoShare & EnvAsym T-Covar: mono_share_err={ms_err:.2e} | env_asym_err={ea_err:.2e}")
     assert abs(h_fwd["peak_center_t"] - 1248.0) <= 120.0
     assert h_fwd["peak_z"] >= 4.5
     assert z_sym_err < 1e-10 and t_mirror_err < 1e-10
     assert geo_deg_err < 1e-12 and geo_z_err < 1e-12 and geo_t_err < 1e-10
+    assert ms_err < 1e-12 and ea_err < 1e-12
 
     # Certify whole_clock_state_distance exact T-evenness & S_N-invariance
     D_b_fwd = np.array([eval_sym116_v605(x) for x in wn[:8]])
@@ -1655,10 +1766,17 @@ def _self_test():
     d_rev = whole_clock_state_distance(D_b_rev, D_q_rev)
     sd_geo_err = float(np.max(np.abs(d_fwd["geodesic_deg"] - d_rev["geodesic_deg"])))
     sd_l4_err = float(np.max(np.abs(d_fwd["l4_shift"] - d_rev["l4_shift"])))
-    print(f"    StateDistance T-Evenness   : geo_err={sd_geo_err:.2e} | l4_err={sd_l4_err:.2e}")
-    assert sd_geo_err < 1e-11 and sd_l4_err < 1e-11
+    sd_as_err = float(np.max(np.abs(d_fwd["arcsinh_shift"] - d_rev["arcsinh_shift"])))
+    print(f"    StateDistance T-Evenness   : geo_err={sd_geo_err:.2e} | l4_err={sd_l4_err:.2e} | arcsinh_err={sd_as_err:.2e}")
+    assert sd_geo_err < 1e-11 and sd_l4_err < 1e-11 and sd_as_err < 1e-11
+    sc_fwd = whole_clock_self_scale(wn[0])
+    sc_rev = whole_clock_self_scale(wn[0][::-1])
+    sc_err = float(np.max(np.abs(sc_fwd - sc_rev)))
+    d_m1 = whole_clock_state_distance(D_b_fwd[:1], D_q_fwd, base_recordings=[wn[0]])
+    print(f"    G_SelfScale T-Evenness     : sc_err={sc_err:.2e} | M=1 arcsinh={float(np.median(d_m1['arcsinh_shift'])):.2f} (warn={d_m1['small_baseline_warning']})")
+    assert sc_err < 1e-13 and np.all(np.isfinite(d_m1["arcsinh_shift"])) and float(np.median(d_m1["arcsinh_shift"])) < 3.0
 
-    print(f"\n  WATCHMAKER v6.0.5 (GEODESIC HORIZON EDITION) SELF-TEST PASSED in {time.time() - t0:.1f}s!")
+    print(f"\n  WATCHMAKER v6.0.6 (HARDENED GEODESIC HORIZON EDITION) SELF-TEST PASSED in {time.time() - t0:.1f}s!")
 
 
 if __name__ == "__main__":
