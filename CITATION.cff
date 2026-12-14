@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: "If you use Watchmaker v6.0.6 or these public reproduction benchmarks, please cite this software."
-title: "Watchmaker v6.0.6 (Hardened Geodesic Horizon Edition): Zero-Training, Symmetry-Certified Time-Irreversibility Clock"
-version: "6.0.6"
+message: "If you use Watchmaker v6.0.7 or these public reproduction benchmarks, please cite this software."
+title: "Watchmaker v6.0.7 (Self-Aware Baseline & Breakout Edition): Zero-Training, Symmetry-Certified Time-Irreversibility Clock"
+version: "6.0.7"
 doi: "10.5281/zenodo.25155760"
 date-released: "2026-12-13"
 license: "MIT"

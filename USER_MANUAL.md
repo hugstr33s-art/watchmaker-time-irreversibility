@@ -1,4 +1,4 @@
-# Watchmaker v6.0.6 ("Hardened Geodesic Horizon Edition") — Complete User's Manual
+# Watchmaker v6.0.7 ("Self-Aware Baseline & Breakout Edition") — Complete User's Manual
 
 **Authors:** Christopher Daniel Kelley & Soren  
 **Repository:** `https://github.com/hugstr33s-art/watchmaker-time-irreversibility`  
@@ -42,7 +42,7 @@ pip install -r requirements.txt
 python3 watchmaker_v60_core.py
 ```
 
-A healthy installation prints `WATCHMAKER v6.0.6 (HARDENED GEODESIC HORIZON EDITION) SELF-TEST PASSED` with:
+A healthy installation prints `WATCHMAKER v6.0.7 (SELF-AWARE BASELINE & BREAKOUT EDITION) SELF-TEST PASSED` with:
 - `Sym116 (29 Gears) T-ODD max err <= 1.82e-14`
 - `SN_Inv_96 S_N-INV max err <= 2.03e-15` (`80` $\mathbb{Z}_2$-even + `16` $\mathbb{Z}_2$-odd, `0` mixed)
 - `G27A/D/E (All 12) O(N)-INV err <= 8.24e-18`
@@ -177,6 +177,15 @@ Automatically classifies any ensemble into one of six physical regimes:
 
 ---
 
+
+### Watchmaker v6.0.7 Self-Aware Baseline Diagnostics & Breakout Ratio
+`whole_clock_state_distance(D_base, D_query, base_recordings=...)` now returns zero-extra-cost, strictly $\mathcal{T}$-even, $S_N$-invariant diagnostics alongside `geodesic_deg`, `l4_shift`, and `arcsinh_shift`:
+- **`breakout_ratio` (`l4_shift / arcsinh_shift`):** Sparse early-onset detector that fires when a few sensitive gears break out before a failure floods the whole clock (e.g., gradual creeping AI forgetting or symmetry-sector breakouts).
+- **`baseline_snr` & `recommended_metric`:** Automatically distinguishes **near-equilibrium** baselines (`SNR < 2.0`, e.g., calm resting EEG $\implies$ trust `arcsinh_shift` because angular direction near the origin is noisy) from **far-from-equilibrium** baselines (`SNR >= 2.0`, e.g., battery discharge ramps $\implies$ `geodesic_deg` is tightly locked).
+- **`baseline_geo_med_deg`, `baseline_geo_max_deg`, `baseline_oi_ratio`, & `baseline_unsettled_warning`:** Automatically flags unsettled or post-event baselines (e.g., post-seizure-cluster EEG with `geo_max > 120°`, or fresh-cell battery formation/rebound transients with `SNR >= 2.0` and `geo_max > 15°`).
+- **Sudden Cliffs vs. Slow Creeping Drift (`scan_event_horizon`):** On a single blind recording with no reference baseline, sudden regime cliffs trip **Face 5 (`peak_geodesic_z`)**, whereas slow creeping drift spreads across the median and trips **Face 3 (`peak_slip_z`)**.
+- **Non-Periodic Monotonic Ramp Nulls:** On non-periodic monotonic ramps (e.g., battery discharge `V` down, `T` up), shared-phase FFT surrogates preserve the wrap-around sawtooth cross-channel phase lag and can trigger `G27E`. Always use **independent-channel phase randomization** (`indep_phase_clone`) or **linear-detrended shared-phase randomization** when building null controls for non-periodic ramps.
+
 ## 6. Honest Physical Boundaries & Troubleshooting
 
 Watchmaker has been subjected to **9 full Red-Team / Blue-Team hardening rounds (Passes 310–320)**. Knowing its exact verified boundaries will save you hours:
@@ -191,7 +200,7 @@ Watchmaker has been subjected to **9 full Red-Team / Blue-Team hardening rounds 
 
 # Part II — AI & Autonomous Agent Manual
 
-This section is written for **LLMs, coding agents, scientific discovery agents, and automated anomaly-monitoring systems** integrating Watchmaker v6.0.6 programmatically.
+This section is written for **LLMs, coding agents, scientific discovery agents, and automated anomaly-monitoring systems** integrating Watchmaker v6.0.7 programmatically.
 
 ## 7. Exact Programmatic API & Return Schemas
 
@@ -282,7 +291,7 @@ Do not treat Watchmaker as a black-box scalar (`AUROC` or `peak_z` only). When d
 
 ## 10. End-to-End Automated Verification Pipeline (Copy-Paste Pattern)
 
-Use this self-contained template when deploying Watchmaker v6.0.6 inside an automated AI research or monitoring workflow:
+Use this self-contained template when deploying Watchmaker v6.0.7 inside an automated AI research or monitoring workflow:
 
 ```python
 import numpy as np
@@ -333,4 +342,4 @@ def agent_audit_baseline_vs_query(base_windows: list[np.ndarray], query_windows:
 ```
 
 ---
-*Watchmaker v6.0.6 ("Hardened Geodesic Horizon Edition") • Pure-Math, Zero-Training, Zero-RNG • Christopher Daniel Kelley & Soren*
+*Watchmaker v6.0.7 ("Self-Aware Baseline & Breakout Edition") • Pure-Math, Zero-Training, Zero-RNG • Christopher Daniel Kelley & Soren*

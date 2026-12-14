@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 ================================================================================
-WATCHMAKER v6.0.6 (HARDENED GEODESIC HORIZON EDITION) STANDALONE CORE — 29 SYMMETRY-CUBE GEARS (Sym116 / SN_Inv_96) + QUAD-RADAR SUITE +
+WATCHMAKER v6.0.7 (SELF-AWARE BASELINE & BREAKOUT EDITION) STANDALONE CORE — 29 SYMMETRY-CUBE GEARS (Sym116 / SN_Inv_96) + QUAD-RADAR SUITE +
 5-FACE CRYSTAL EVENT HORIZON SCANNER (WITH WHOLE-CLOCK GEODESIC ROTATION) + WHOLE-CLOCK STATE DISTANCE
 
 IMPORTANT — WHOLE-CLOCK OPERATION ONLY:
@@ -1459,14 +1459,48 @@ def whole_clock_state_distance(D_base: np.ndarray, D_query: np.ndarray, idxs=SN_
     z_q = (Q - med) / scale
     l4_shift = np.mean(z_q ** 4, axis=1) ** 0.25
     arcsinh_shift = np.mean(np.arcsinh(np.abs(z_q)), axis=1)
+    # 3. Dormant-Gear Breakout Ratio (strictly T-even, S_N-invariant; isolates sparse early-onset spikes)
+    breakout_ratio = l4_shift / (arcsinh_shift + 1e-12)
+
+    # 4. Self-Aware Baseline Diagnostics (zero extra clock evaluations, strictly T-even & S_N-invariant)
+    baseline_snr = float(np.linalg.norm(med) / (np.linalg.norm(scale) + 1e-12))
+    if M >= 2:
+        Ub = B / (np.linalg.norm(B, axis=1, keepdims=True) + 1e-12)
+        geo_b = np.degrees(np.arccos(np.clip(Ub @ u0, -1.0, 1.0)))
+        baseline_geo_med_deg = float(np.median(geo_b))
+        baseline_geo_max_deg = float(np.max(geo_b))
+    else:
+        baseline_geo_med_deg = 0.0
+        baseline_geo_max_deg = 0.0
+
+    if self_scaled and M >= 2:
+        active_oi = int_sc > 1e-6
+        baseline_oi_ratio = float(np.median(outer_sc[active_oi] / int_sc[active_oi])) if np.any(active_oi) else None
+    else:
+        baseline_oi_ratio = None
+
+    recommended_metric = "geodesic_deg" if baseline_snr >= 2.0 else "arcsinh_shift"
+    baseline_unsettled_warning = bool(
+        (M >= 2) and (
+            (baseline_snr >= 2.0 and baseline_geo_max_deg > 15.0)
+            or (baseline_snr < 2.0 and baseline_geo_max_deg > 120.0)
+        )
+    )
 
     return {
         "geodesic_deg": geodesic_deg,
         "l4_shift": l4_shift,
         "arcsinh_shift": arcsinh_shift,
+        "breakout_ratio": breakout_ratio,
         "baseline_n": int(M),
         "self_scaled": self_scaled,
         "small_baseline_warning": bool((M < 10) and (not self_scaled)),
+        "baseline_snr": baseline_snr,
+        "baseline_geo_med_deg": baseline_geo_med_deg,
+        "baseline_geo_max_deg": baseline_geo_max_deg,
+        "baseline_oi_ratio": baseline_oi_ratio,
+        "recommended_metric": recommended_metric,
+        "baseline_unsettled_warning": baseline_unsettled_warning,
     }
 
 
@@ -1636,7 +1670,7 @@ def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: b
 def _self_test():
     t0 = time.time()
     print("=" * 100)
-    print("WATCHMAKER v6.0.6 (HARDENED GEODESIC HORIZON EDITION) — PURE-MATH CERTIFICATION & SELF-TEST")
+    print("WATCHMAKER v6.0.7 (SELF-AWARE BASELINE & BREAKOUT EDITION) — PURE-MATH CERTIFICATION & SELF-TEST")
     print("=" * 100)
     rng = np.random.default_rng(7)
     X = rng.standard_normal((200, 6))
@@ -1767,7 +1801,11 @@ def _self_test():
     sd_geo_err = float(np.max(np.abs(d_fwd["geodesic_deg"] - d_rev["geodesic_deg"])))
     sd_l4_err = float(np.max(np.abs(d_fwd["l4_shift"] - d_rev["l4_shift"])))
     sd_as_err = float(np.max(np.abs(d_fwd["arcsinh_shift"] - d_rev["arcsinh_shift"])))
-    print(f"    StateDistance T-Evenness   : geo_err={sd_geo_err:.2e} | l4_err={sd_l4_err:.2e} | arcsinh_err={sd_as_err:.2e}")
+    sd_br_err = float(np.max(np.abs(d_fwd["breakout_ratio"] - d_rev["breakout_ratio"])))
+    sd_snr_err = abs(d_fwd["baseline_snr"] - d_rev["baseline_snr"])
+    sd_bg_err = abs(d_fwd["baseline_geo_max_deg"] - d_rev["baseline_geo_max_deg"])
+    assert sd_br_err < 1e-11 and sd_snr_err < 1e-11 and sd_bg_err < 1e-10
+    print(f"    StateDistance T-Evenness   : geo_err={sd_geo_err:.2e} | l4_err={sd_l4_err:.2e} | arcsinh_err={sd_as_err:.2e} | breakout_err={sd_br_err:.2e} | snr_err={sd_snr_err:.2e}")
     assert sd_geo_err < 1e-11 and sd_l4_err < 1e-11 and sd_as_err < 1e-11
     sc_fwd = whole_clock_self_scale(wn[0])
     sc_rev = whole_clock_self_scale(wn[0][::-1])
@@ -1776,7 +1814,7 @@ def _self_test():
     print(f"    G_SelfScale T-Evenness     : sc_err={sc_err:.2e} | M=1 arcsinh={float(np.median(d_m1['arcsinh_shift'])):.2f} (warn={d_m1['small_baseline_warning']})")
     assert sc_err < 1e-13 and np.all(np.isfinite(d_m1["arcsinh_shift"])) and float(np.median(d_m1["arcsinh_shift"])) < 3.0
 
-    print(f"\n  WATCHMAKER v6.0.6 (HARDENED GEODESIC HORIZON EDITION) SELF-TEST PASSED in {time.time() - t0:.1f}s!")
+    print(f"\n  WATCHMAKER v6.0.7 (SELF-AWARE BASELINE & BREAKOUT EDITION) SELF-TEST PASSED in {time.time() - t0:.1f}s!")
 
 
 if __name__ == "__main__":
