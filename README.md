@@ -72,7 +72,7 @@ print("Unified Compass  :", wm.whole_clock_regime_summary_v92(sd))
 | **MIT-BIH Continuous Arrhythmia** | 14 patients (~6.8 hrs), 50s sinus baseline, zero training | Mean AUROC `0.833` (Blind 114: `0.985` / 100% Sens; Blind 205: `0.842` / 100% Sens; 201: `0.964` / 100% Spec) |
 | **CHB-MIT Pediatric Epilepsy EEG** | 14 children (`RG2` + dyadic spatial `fa_oct1`) | `fa_oct1 = 0.828` vs. `0.403` clone; `RG2` rose pre-ictally on `6/6` blind children (`13/14` overall) |
 | **NICU Preterm Infants & Sleep Apnea** | Directed PAC (`pac_innov`) | Dropped on `10/10` NICU preterm infants and `3/3` borderline apnea patients |
-| **Guardian-Angel Perinatal (CTU-UHB / NIFEADB / NICU)** | 89 full-length deliveries + 26 fetal ECGs, zero training | Birth-Watch 2-Stage **`AUROC 0.750 (p=5.65e-05)`** vs. Clone `0.448` (beats FHR Std `0.685`; 32–16 min metabolic lead `0.740`); fetal arrhythmia 8-win `iKPZ 0.747 (p=0.0349)` vs. `K=5` clone `0.529 ± 0.092`; Helsinki 19-ch NICU EDF EEG seizures (`n=12`, Pass 340) Face 6 `spatial_coh 0.774 (p=5.57e-05, 11/12 paired)` vs. clone `0.416` & Pillar 12 `spnr12 0.743` |
+| **Guardian-Angel Perinatal (CTU-UHB / NIFEADB / NICU)** | 89 full-length deliveries + 26 fetal ECGs, zero training | Birth-Watch 2-Stage **`AUROC 0.750 (p=5.65e-05)`** vs. Clone `0.448` (beats FHR Std `0.685`; 32–16 min metabolic lead `0.740`); fetal arrhythmia 8-win `iKPZ 0.747 (p=0.0349)` vs. `K=5` clone `0.529 ± 0.092`; Helsinki 19-ch NICU EDF EEG seizures (`n=32` full cohort, Pass 340B) Face 6 `spatial_coh 0.782 (p=3.46e-05, 23/32 paired Wilcoxon p=2.70e-05)` vs. clone `0.521` (`p=0.770`) |
 
 ---
 
