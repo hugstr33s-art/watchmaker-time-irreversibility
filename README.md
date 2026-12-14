@@ -82,9 +82,9 @@ python3 test_my_data.py your_data.csv --horizon --win 200 --step 40
 **Zenodo DOI:** `10.5281/zenodo.25155760` (v5.2.1: `10.5281/zenodo.25155761`)  
 **Dependencies:** `numpy`, `scipy` (pure Python, CPU-only, runs on any laptop)
 
-Watchmaker v5.2 is a closed-form, zero-training suite of **25 symmetry-certified time-irreversibility observables** (`Sym100` / `SN_Inv_80`) paired with `GraphRadar_v3.4_DualPeakCap` and a strictly $\mathcal{T}$-even 4-scale Renormalization-Group 1D lift.
+Watchmaker v8.0.0 ("Triad Meridian Edition") is a closed-form, zero-training, zero-RNG suite of **29 symmetry-certified time-irreversibility gears** (`Sym116` / `SN_Inv_96`) paired with the **Quad-Radar Suite**, **6-Regime Phase Compass**, **6-Face Temporal & Spatial Escapement**, and a strictly $\mathcal{T}$-even 4-scale Renormalization-Group 1D lift (building on the preserved `v5.2`–`v7.0` lineage).
 
-> **Whole-Clock Reminder:** The v5.2/v5.3/v6.0.x lineage shares the same architectural rule—never strip out an individual gear as a standalone metric; always read the complete symmetry-certified ensemble (`SN_Inv_96` in v6.0.6, `SN_Inv_80` in v5.2) together with the Quad-Radar and Phase Compass.
+> **Whole-Clock Reminder:** The v5.2/v5.3/v6.0.x lineage shares the same architectural rule—never strip out an individual gear as a standalone metric; always read the complete symmetry-certified ensemble (`SN_Inv_96` + Face-6 Temporal & Spatial Escapement in v8.0.0; `SN_Inv_80` in legacy v5.2) together with the Quad-Radar and Phase Compass.
 
 Every observable adheres to strict deterministic rails:
 - **Zero learned weights, zero training, zero waveform templates, zero histogram binning, zero RNG, and zero hard kinks.**

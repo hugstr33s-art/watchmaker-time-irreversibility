@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-kestrel_escapement_pruner.py — Watchmaker v6.0.6 Escapement Pruner (Kestrel Track K-06)
+kestrel_escapement_pruner.py — Watchmaker v8.0.0 Escapement Pruner (Kestrel Track K-06)
 
 A standalone, pure-math, zero-weight, zero-training compute accelerator built directly on
-Watchmaker v6.0.6's whole 96-invariant clock (SN_Inv_96 + G_SelfScale):
+Watchmaker v8.0.0's whole 96-invariant clock (SN_Inv_96 + G_SelfScale):
   - Works down to M = 1 single reference trajectory (even across DIFFERENT initial conditions!).
   - Immune to arbitrary per-channel unit/amplitude rescaling and mean/variance-matched decoys.
   - Combines Watchmaker's 3 orthogonal lenses (geodesic_deg, arcsinh_shift, l4_shift) via
