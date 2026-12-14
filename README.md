@@ -5,6 +5,10 @@
 > **IMPORTANT — Watchmaker Functions Only as a Whole Clock (Do Not Isolate Individual Gears):**  
 > Watchmaker is designed and verified strictly as **one complete, integrated 29-gear / 96-invariant (`Sym116` / `SN_Inv_96`) clock** operating together with its Quad-Radar Suite, 6-Regime Phase Compass, and 6-Face Event Horizon Scanner. **Individual gears are NOT intended to be extracted, evaluated, or used outside the full clock.** Different physical regimes activate different coupled gears and opposite sign/channel rotations across `DATA_R1`, `ORG`, `LOCK`, and `SLIP`; pulling out a single gear in isolation will routinely miss real transitions or look silent and give the false impression that the clock is broken. Always run and interpret the **whole clock together** (`eval_sym104_v60` / `eval_sym116_v606` + `watchmaker_v60_core_audit` / `scan_event_horizon` / `whole_clock_state_distance` across full `SN_Inv_96` state geometry).
 
+
+> **New Research Preview — Watchmaker Night-Watch v0.2 (Zero-Training Pediatric EEG Pre-Ictal Monitor):**  
+> Built on our certified `v8.5-dev` engine milestone (keeping `v8.0.0` clean at the repo root). Calibrates on 50 seconds of calm EEG with zero GPU and zero learned weights; verified on **14 CHB-MIT children / 9.62 continuous calm hours** (71.4% sensitivity, 13.4 min median lead, 0.73 FAR/hr; `RG2` 6/6 blind unseen). See **[`research/nightwatch_pediatric/`](research/nightwatch_pediatric/README.md)** (research prototype only; not an FDA-cleared medical device).
+
 ## Prove It Yourself in Under 60 Seconds (CPU-Only, Zero Training, Zero RNG)
 Clone the repo, install `numpy` + `scipy`, and verify Watchmaker v8.0.0 ("Triad Meridian Edition") on your own laptop:
 
