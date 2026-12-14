@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-CLI Runner for Watchmaker v9.0 (God's Clock Edition) — Whole-Clock Operation Only:
-  # Multi-block full-clock audit (29 Pure Gears / SN_Inv_96 + Quad-Radar + 6-Regime Phase Compass + v9.0 Pillars):
+CLI Runner for Watchmaker v9.2 (God's Clock Edition) — Whole-Clock Operation Only:
+  # Multi-block full-clock audit (29 Pure Gears / SN_Inv_96 + Quad-Radar + 6-Regime Phase Compass + v9.2 Pillars):
   python3 test_my_data.py your_data.csv --block 180 --skip-header 1
 
-  # Single-recording Zero-RNG Blind Event Horizon Scanner + v9.0 Timeline Compass:
+  # Single-recording Zero-RNG Blind Event Horizon Scanner + v9.2 Timeline Compass:
   python3 test_my_data.py your_data.csv --horizon --win 200 --step 40 --skip-header 1
 """
 
@@ -18,8 +18,8 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 try:
-    import watchmaker_v90_core as core
-    CORE_VER = "v9.0 (God's Clock Edition)"
+    import watchmaker_v92_core as core
+    CORE_VER = "v9.2 (God's Clock Edition)"
 except ImportError:
     try:
         import watchmaker_v80_core as core
@@ -31,7 +31,7 @@ import gap_clock_tools as gct
 
 
 def _print_v9_summary(blocks: list):
-    """Print v9.0 Face 7 & Pillars 8-11 + Timeline Compass summary across blocks."""
+    """Print v9.2 Face 7 & Pillars 8-12 + Timeline Compass summary across blocks."""
     if not hasattr(core, "probe_timeline_compass_v90"):
         return
     tl = [core.probe_timeline_compass_v90(b)["timeline_arrow"] for b in blocks]
@@ -84,7 +84,7 @@ def main():
             tl = core.probe_timeline_compass_v90(peak_win)["timeline_arrow"]
             ch = core.probe_spectral_chirp_v90(peak_win)["spec_chirp"]
             rl = core.probe_recurrence_lyapunov_v90(peak_win)["rec_lyap"]
-            print(f"  [v9.0 Peak-Window Compass @ t={res['peak_center_t']:.1f}] TL={tl:+.4f} | Chrp11={ch:+.4f} | Face7_RecLyap={rl:+.4f}")
+            print(f"  [v9.2 Peak-Window Compass @ t={res['peak_center_t']:.1f}] TL={tl:+.4f} | Chrp11={ch:+.4f} | Face7_RecLyap={rl:+.4f}")
         return
 
     n_blocks = len(X_clean) // args.block

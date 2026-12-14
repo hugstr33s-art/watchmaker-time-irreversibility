@@ -3,9 +3,9 @@
 ================================================================================
 WATCHMAKER NIGHT-WATCH v0.3 (OPEN-SOURCE RESEARCH MONITOR FOR PEDIATRIC EEG)
 Zero-Training, Zero-GPU, Offline Whole-Clock Pre-Ictal Horizon Monitor
-Built on Watchmaker v9.0 ("God's Clock Edition" — Christopher Daniel Kelley, Soren, & Kestrel)
+Built on Watchmaker v9.2 ("God's Clock Edition" — Christopher Daniel Kelley, Soren, & Kestrel)
 
-WHAT'S NEW IN v0.3 (Powered by watchmaker_v90_core.py):
+WHAT'S NEW IN v0.3 (Powered by watchmaker_v92_core.py):
   - Face 8 Algebraic Reference Manifold (prepare_baseline_v86): O(1) baseline
     scaling independent of M, bit-exact abelian monoid caching for both RG1
     (64 Hz) and RG2 (32 Hz), drastically cutting per-window CPU latency!
@@ -13,7 +13,7 @@ WHAT'S NEW IN v0.3 (Powered by watchmaker_v90_core.py):
     Detrending (Pillar 9): eliminates boundary Gibbs ringing on drifting
     real-world EEG windows (X[0] != X[-1]).
   - Timeline Compass & Pillar 11 (TL, Chrp11) + Unified Core Compass
-    (whole_clock_regime_summary_v90): surfaces approaching tipping/reddening
+    (whole_clock_regime_summary_v92): surfaces approaching tipping/reddening
     vs. post-event recovery/ringdown vs. broadband gain drift alongside the
     verified Pass 330 causal rolling quiet-baseline + 2-face whole-clock quorum.
 
@@ -45,12 +45,12 @@ for candidate in (
     ".",
     "downloads",
 ):
-    if os.path.exists(os.path.join(candidate, "watchmaker_v90_core.py")):
+    if os.path.exists(os.path.join(candidate, "watchmaker_v92_core.py")):
         if candidate not in sys.path:
             sys.path.insert(0, candidate)
         break
 
-import watchmaker_v90_core as wm
+import watchmaker_v92_core as wm
 
 PRESETS = {
     "high-sens": {"threshold": 0.50, "persistence": 3, "quorum_min": 2, "quorum_z": 0.50},
@@ -102,12 +102,12 @@ def read_local_edf(path: str, n_ch: int = 6, target_hz: int = 64):
 
 class WatchmakerNightWatchV03:
     """
-    Stateful offline whole-clock pre-ictal horizon monitor (v0.3 — Watchmaker v9.0).
+    Stateful offline whole-clock pre-ictal horizon monitor (v0.3 — Watchmaker v9.2).
     - Calibrates on M=5 calm 10s windows (50s total) via Face 8 Algebraic Reference
       Manifold (prepare_baseline_v86) + Leave-One-Out calibration (zero bias).
     - Uses Causal Rolling Quiet-Baseline (roll_win=8) + Whole-Clock Multi-Face Quorum
       (>= 2 of 3 orthogonal physical faces: -fa_oct1, +pac_innov, +rg2_coh_arcsinh)
-      paired with v9.0 Timeline Compass (TL, Chrp11) and Unified Core Compass.
+      paired with v9.2 Timeline Compass + Pillar 12 SpNR12 (TL, Chrp11) and Unified Core Compass.
     """
 
     def __init__(
@@ -169,7 +169,7 @@ class WatchmakerNightWatchV03:
             "spec_chirp": float(r1["face7_chirp"][0]["spec_chirp"]),
             "rec_lyap": float(r1["face7_rec_lyap"][0]["rec_lyap"]),
         }
-        return faces, wm.whole_clock_regime_summary_v90(r1)
+        return faces, wm.whole_clock_regime_summary_v92(r1)
 
     def step(self, window: np.ndarray, timestamp_s: float = 0.0) -> dict:
         if self.pb1 is None:
@@ -213,7 +213,7 @@ class WatchmakerNightWatchV03:
 
 
 def run_self_test():
-    print("=== WATCHMAKER NIGHT-WATCH v0.3 (v9.0 GOD'S CLOCK + FACE 8 O(1) CACHE) — LIVE SELF-TEST ===")
+    print("=== WATCHMAKER NIGHT-WATCH v0.3 (v9.2 GOD'S CLOCK + FACE 8 O(1) CACHE) — LIVE SELF-TEST ===")
     T, N = 640, 6
     t = np.arange(T, dtype=np.float64) / 64.0
 
@@ -263,11 +263,11 @@ def run_self_test():
     assert not r_calm["alert"]
     assert not r_pop["alert"]
     assert r_pre2["alert"]
-    print("NIGHT-WATCH v0.3 SELF-TEST PASSED! (Watchmaker v9.0 + Face 8 O(1) cache + Timeline Compass)")
+    print("NIGHT-WATCH v0.3 SELF-TEST PASSED! (Watchmaker v9.2 + Face 8 O(1) cache + Timeline Compass)")
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Watchmaker Night-Watch v0.3 — Zero-Training Pediatric EEG Research Monitor (v9.0)")
+    ap = argparse.ArgumentParser(description="Watchmaker Night-Watch v0.3 — Zero-Training Pediatric EEG Research Monitor (v9.2)")
     ap.add_argument("--self-test", action="store_true", help="Run built-in latency, quorum, and glitch-suppression test")
     ap.add_argument("--edf", type=str, help="Path to local multi-channel EDF file")
     ap.add_argument("--mode", choices=list(PRESETS.keys()), default="balanced", help="Operating preset (default: balanced)")

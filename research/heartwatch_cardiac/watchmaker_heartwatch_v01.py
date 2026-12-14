@@ -3,18 +3,18 @@
 ================================================================================
 WATCHMAKER HEART-WATCH v0.1 (OPEN-SOURCE RESEARCH MONITOR FOR CONTINUOUS ECG)
 Zero-Training, Zero-GPU, Offline Whole-Clock Cardiac Arrhythmia Research Monitor
-Built on Watchmaker v9.0 ("God's Clock Edition" — Christopher Daniel Kelley, Soren, & Kestrel)
+Built on Watchmaker v9.2 ("God's Clock Edition" — Christopher Daniel Kelley, Soren, & Kestrel)
 
 VERIFIED BENCHMARK FOUNDATION (Passes 333–334 on PhysioNet MIT-BIH Arrhythmia):
   - Pass 333 (8 qualifying patients, 60 Hz + RG2 30 Hz, 50s sinus baseline):
       flow_align drop = 0.906 (8/8), fa_oct0 drop = 0.847 (8/8),
       rg2_coh_arcsinh rise = 0.809 (8/8, +0.118 above spectral clones).
-  - Pass 334 on watchmaker_v90_core.py (14 continuous MIT-BIH recordings, ~6.8 hours):
+  - Pass 334 on watchmaker_v92_core.py (14 continuous MIT-BIH recordings, ~6.8 hours):
       Mean AUROC = 0.833 (Blind 114: 0.985 / 100% Sens; Blind 205: 0.842 / 100% Sens;
       Discovery 201: 0.964 / 100% Spec; 119: 0.949 / 100% Spec; 106: 0.939 / 97.9% Sens).
   - Powered by Face 8 Algebraic Reference Manifold (prepare_baseline_v86) for O(1)
     streaming independent of baseline size M, paired with Timeline Compass (TL, Chrp11)
-    and Unified Core Compass (whole_clock_regime_summary_v90).
+    and Unified Core Compass (whole_clock_regime_summary_v92).
 
 IMPORTANT RESEARCH DISCLAIMER:
   Watchmaker Heart-Watch v0.1 is an open-source scientific research prototype for
@@ -23,7 +23,7 @@ IMPORTANT RESEARCH DISCLAIMER:
   or replace clinical cardiac telemetry, physician advice, or emergency care.
 
 WHOLE-CLOCK-ONLY RULE:
-  Watchmaker operates strictly as one integrated whole clock (watchmaker_v90_core.py).
+  Watchmaker operates strictly as one integrated whole clock (watchmaker_v92_core.py).
   Never extract or evaluate individual gears as standalone pass/fail detectors.
 
 Usage:
@@ -44,12 +44,12 @@ for candidate in (
     ".",
     "downloads",
 ):
-    if os.path.exists(os.path.join(candidate, "watchmaker_v90_core.py")):
+    if os.path.exists(os.path.join(candidate, "watchmaker_v92_core.py")):
         if candidate not in sys.path:
             sys.path.insert(0, candidate)
         break
 
-import watchmaker_v90_core as wm
+import watchmaker_v92_core as wm
 
 PRESETS = {
     "high-sens": {"threshold": 0.65, "persistence": 1, "quorum_min": 2, "quorum_z": 0.45},
@@ -60,11 +60,11 @@ PRESETS = {
 
 class WatchmakerHeartWatchV01:
     """
-    Stateful offline whole-clock cardiac arrhythmia research monitor (v0.1 — Watchmaker v9.0).
+    Stateful offline whole-clock cardiac arrhythmia research monitor (v0.1 — Watchmaker v9.2).
     - Calibrates on M=5 clean normal-sinus 10-second windows (50s total) at 60 Hz (+ RG2 30 Hz)
       via Face 8 Algebraic Reference Manifold (prepare_baseline_v86) + LOO baseline scaling.
     - Uses 3-Face Whole-Clock Consensus (-flow_align, -fa_oct0, +rg2_coh_arcsinh) with
-      causal rolling quiet-baseline + 2-face whole-clock quorum + v9.0 Timeline Compass.
+      causal rolling quiet-baseline + 2-face whole-clock quorum + v9.2 Timeline Compass.
     """
 
     def __init__(
@@ -125,7 +125,7 @@ class WatchmakerHeartWatchV01:
             "spec_chirp": float(r1["face7_chirp"][0]["spec_chirp"]),
             "rec_lyap": float(r1["face7_rec_lyap"][0]["rec_lyap"]),
         }
-        return faces, wm.whole_clock_regime_summary_v90(r1)
+        return faces, wm.whole_clock_regime_summary_v92(r1)
 
     def step(self, window: np.ndarray, timestamp_s: float = 0.0) -> dict:
         if self.pb1 is None:
@@ -169,7 +169,7 @@ class WatchmakerHeartWatchV01:
 
 
 def run_self_test():
-    print("=== WATCHMAKER HEART-WATCH v0.1 (v9.0 GOD'S CLOCK + FACE 8 O(1) CACHE) — LIVE SELF-TEST ===")
+    print("=== WATCHMAKER HEART-WATCH v0.1 (v9.2 GOD'S CLOCK + FACE 8 O(1) CACHE) — LIVE SELF-TEST ===")
     fs, T = 60.0, 600
     t = np.arange(T, dtype=np.float64) / fs
 
@@ -218,11 +218,11 @@ def run_self_test():
     assert not r_sin["alert"]
     assert not r_pop["alert"]
     assert r_arr2["alert"]
-    print("HEART-WATCH v0.1 SELF-TEST PASSED! (Watchmaker v9.0 + Face 8 O(1) cache + 3-Face Consensus)")
+    print("HEART-WATCH v0.1 SELF-TEST PASSED! (Watchmaker v9.2 + Face 8 O(1) cache + 3-Face Consensus)")
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Watchmaker Heart-Watch v0.1 — Zero-Training Continuous ECG Research Monitor (v9.0)")
+    ap = argparse.ArgumentParser(description="Watchmaker Heart-Watch v0.1 — Zero-Training Continuous ECG Research Monitor (v9.2)")
     ap.add_argument("--self-test", action="store_true", help="Run built-in latency, quorum, and glitch-suppression test")
     ap.add_argument("--csv", type=str, help="Path to 2-lead (or multi-lead) ECG CSV file (rows=samples, cols=leads)")
     ap.add_argument("--npy", type=str, help="Path to 2-lead (or multi-lead) ECG .npy file")

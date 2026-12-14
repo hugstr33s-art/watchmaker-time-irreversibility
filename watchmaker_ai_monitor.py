@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 watchmaker_ai_monitor.py — Zero-Training AI Training & Alignment Drift Monitor
-Powered by Watchmaker v9.0 ("God's Clock Edition" — 8 Faces, 11 Pure-Math Pillars,
+Powered by Watchmaker v9.2 ("God's Clock Edition" — 8 Faces, 12 Pure-Math Pillars,
 Face 8 O(1) Algebraic Reference Manifold, & Unified Core Compass)
 
 A pure-math, CPU-only, zero-RNG monitor that watches internal training or inference
@@ -11,7 +11,7 @@ gradient norm, etc.) and flags:
   2. Representation / Attention Collapse (even while held-out accuracy stays 100%)
   3. Sudden Catastrophic Forgetting / Regime Cliffs
   4. Single-channel 50-sigma telemetry/gradient glitches (rejected via Face-6 lock)
-  5. Approaching Tipping vs. Post-Event Recovery vs. Broadband Gain Drift via v9.0 (TL, Chrp11)
+  5. Approaching Tipping vs. Post-Event Recovery vs. Broadband Gain Drift via v9.2 (TL, Chrp11, SpNR12)
 
 Usage (3-line Python integration):
     from watchmaker_ai_monitor import WatchmakerAIMonitor
@@ -37,7 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-import watchmaker_v90_core as wm
+import watchmaker_v92_core as wm
 from gap_clock_tools import symmetric_gap_bridge
 
 
@@ -69,7 +69,7 @@ def indep_phase_clone(X: np.ndarray, seed: int = 0) -> np.ndarray:
 
 
 class WatchmakerAIMonitor:
-    """Whole-clock v9.0 God's Clock monitor for AI training & inference telemetry (Face 8 O(1) cache)."""
+    """Whole-clock v9.2 God's Clock monitor for AI training & inference telemetry (Face 8 O(1) cache)."""
 
     def __init__(self, window_size: int = 80):
         self.window_size = int(window_size)
@@ -120,7 +120,7 @@ class WatchmakerAIMonitor:
         return {
             "recommended_metric": d["recommended_metric"],
             "baseline_unsettled_warning": bool(d["baseline_unsettled_warning"]),
-            "regime_summary_v90": wm.whole_clock_regime_summary_v90(d),
+            "regime_summary_v90": wm.whole_clock_regime_summary_v92(d),
             "arcsinh_shift": _tolist(d["arcsinh_shift"]),
             "geodesic_deg": _tolist(d["geodesic_deg"]),
             "breakout_ratio": _tolist(d["breakout_ratio"]),
@@ -283,7 +283,7 @@ class _Mini4HeadTransformer:
 def run_demo():
     t0 = time.time()
     print("=" * 94)
-    print("WATCHMAKER v9.0 (GOD'S CLOCK EDITION) — AI SAFETY & ALIGNMENT SELF-PROOF (PURE CPU, FACE 8)")
+    print("WATCHMAKER v9.2 (GOD'S CLOCK EDITION) — AI SAFETY & ALIGNMENT SELF-PROOF (PURE CPU, FACE 8)")
     print("=" * 94)
     rng_ev = np.random.default_rng(999)
     X_ev = rng_ev.integers(0, 16, size=(256, 6))
@@ -362,13 +362,13 @@ def run_demo():
             au, _ = _auroc(neg, pos)
             parts.append(f"{k.replace('face6_','F6_').replace('face7_','F7_').replace('_shift','').replace('spectral_','')}={au:.3f}")
         print(f"  [{reg:22s}] Eval Acc: {a0:.3f} -> {a1:.3f} | " + " | ".join(parts))
-        print(f"    v9.0 Core Compass (seed 0): {data[reg][0]['scores']['regime_summary_v90']}")
+        print(f"    v9.2 Core Compass (seed 0): {data[reg][0]['scores']['regime_summary_v90']}")
 
     print(f"\nSelf-proof complete in {time.time()-t0:.1f}s on CPU (zero training, zero labels, Face 8 O(1) cache).")
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Watchmaker v9.0 Zero-Training AI Telemetry Monitor")
+    ap = argparse.ArgumentParser(description="Watchmaker v9.2 Zero-Training AI Telemetry Monitor")
     ap.add_argument("--demo", action="store_true", help="Run self-contained 4-Head Transformer self-proof")
     ap.add_argument("--csv", type=str, help="Path to CSV training telemetry log (rows=steps, cols=metrics)")
     ap.add_argument("--win", type=int, default=80, help="Window length in steps (default: 80)")
