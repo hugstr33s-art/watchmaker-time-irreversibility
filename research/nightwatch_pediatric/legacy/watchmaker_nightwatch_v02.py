@@ -27,6 +27,12 @@ Usage:
   python3 watchmaker_nightwatch_v02.py --edf recording.edf --mode balanced
 ================================================================================
 """
+# [auto-path-guard]
+import os as _os, sys as _sys
+_p = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '.'))
+if _p not in _sys.path: _sys.path.insert(0, _p)
+_p = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..'))
+if _p not in _sys.path: _sys.path.insert(0, _p)
 import argparse
 import os
 import sys

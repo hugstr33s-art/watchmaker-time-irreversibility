@@ -34,6 +34,10 @@ Quick API:
       SYM26_NAMES, SYM104_LABELS, SN_INV_84, SYM_CORE_104,
   )
 """
+# [auto-path-guard]
+import os as _os, sys as _sys
+_p = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+if _p not in _sys.path: _sys.path.insert(0, _p)
 
 import time
 import numpy as np

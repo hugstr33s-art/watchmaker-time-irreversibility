@@ -18,6 +18,12 @@ Usage:
 
 Dependencies: numpy, scipy, watchmaker_v52_core.py (pure stdlib networking).
 """
+# [auto-path-guard]
+import os as _os, sys as _sys
+_p = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..'))
+if _p not in _sys.path: _sys.path.insert(0, _p)
+_p = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../legacy'))
+if _p not in _sys.path: _sys.path.insert(0, _p)
 
 import argparse
 import os

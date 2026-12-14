@@ -12,6 +12,12 @@ Usage:
     python3 benchmarks/prove_it_chbmit_v80.py            # fast 3-patient check (~60s)
     python3 benchmarks/prove_it_chbmit_v80.py --all      # full 10-patient cohort (~4.5 min)
 """
+# [auto-path-guard]
+import os as _os, sys as _sys
+_p = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+if _p not in _sys.path: _sys.path.insert(0, _p)
+_p = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../legacy'))
+if _p not in _sys.path: _sys.path.insert(0, _p)
 import argparse
 import os
 import sys

@@ -88,6 +88,16 @@ print("Unified Compass  :", wm.whole_clock_regime_summary_v92(sd))
 - **`gap_clock_tools.py`** — $\mathcal{T}$-equivariant symmetric gap bridging for missing timestamps / NaNs.
 - **`watchmaker_v90_core.py` / `Watchmaker_v90_USER_MANUAL.md` / `watchmaker_v80_core.py` / `USER_MANUAL.md`** — Preserved v9.0 & v8.0 releases for exact reproducibility.
 
+
+## Clean Repository Layout
+
+- **Root (Active Engine):** `watchmaker_v92_core.py` (current v9.2.0 God's Clock engine + required core dependencies `watchmaker_v60_core.py`, `watchmaker_v52_core.py`, `gap_clock_tools.py`), `Watchmaker_v92_USER_MANUAL.md`, `test_my_data.py`, `watchmaker_ai_monitor.py`, `kestrel_escapement_pruner.py`.
+- **`research/guardian_angel_perinatal/`:** `watchmaker_guardian_angel_v04.py` (latest — adds Pass 343 unclamped Pillar 7 PAC + 5-lobe anatomical 10-20 cortical decomposition), `watchmaker_guardian_angel_v03.py`, `reproduce_guardian_angel_benchmarks.py`, `generate_trajectory_report.py`, and `legacy/` (`v01`, `v02`).
+- **`research/nightwatch_pediatric/`:** `watchmaker_nightwatch_v03.py`, `Pass330_14Child_Validation_Report.html`, and `legacy/` (`v02`, `watchmaker_v85_dev.py`).
+- **`research/heartwatch_cardiac/`:** `watchmaker_heartwatch_v01.py`.
+- **`benchmarks/`:** Real-world validation scripts, `track_e_real_world_frontiers/`, and `demos/` (LIGO GWOSC & PhysioNet heart demos).
+- **`legacy/` & `docs/legacy/`:** Preserved earlier core versions (`v53`, `v70`, `v80`, `v90`) and historical manuals for exact reproducibility.
+
 ## Cross-Repo Pure-Math Research Suite
 
 | Repository | Focus | Zenodo Concept DOI |

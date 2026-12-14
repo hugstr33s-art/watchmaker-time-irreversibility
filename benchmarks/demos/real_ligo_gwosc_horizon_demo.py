@@ -6,6 +6,12 @@ Zero-template, zero-ML, zero-RNG blind Dual-Coin Event Horizon scans on real LIG
   2. GW170814 (30.6 + 25.2 M_sun BBH, H1 + L1 + V1) — First 3-detector BBH (enables TriSynergy & TriInnov!)
   3. GW170817 (1.46 + 1.27 M_sun BNS, H1 + L1 + V1) — First Binary Neutron Star merger (with famous L1 glitch!)
 """
+# [auto-path-guard]
+import os as _os, sys as _sys
+_p = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..'))
+if _p not in _sys.path: _sys.path.insert(0, _p)
+_p = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../legacy'))
+if _p not in _sys.path: _sys.path.insert(0, _p)
 
 import gzip
 import sys

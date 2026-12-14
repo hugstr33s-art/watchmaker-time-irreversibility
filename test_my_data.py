@@ -7,6 +7,10 @@ CLI Runner for Watchmaker v9.2 (God's Clock Edition) — Whole-Clock Operation O
   # Single-recording Zero-RNG Blind Event Horizon Scanner + v9.2 Timeline Compass:
   python3 test_my_data.py your_data.csv --horizon --win 200 --step 40 --skip-header 1
 """
+# [auto-path-guard]
+import os as _os, sys as _sys
+_p = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'legacy'))
+if _p not in _sys.path: _sys.path.insert(0, _p)
 
 import argparse
 import os

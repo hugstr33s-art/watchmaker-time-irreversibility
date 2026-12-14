@@ -10,6 +10,12 @@ and runs the complete Watchmaker v8.0.0 ("Triad Meridian Edition") 6-Face Event 
 Usage:
     python3 benchmarks/prove_it_kilauea_v80.py
 """
+# [auto-path-guard]
+import os as _os, sys as _sys
+_p = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+if _p not in _sys.path: _sys.path.insert(0, _p)
+_p = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../legacy'))
+if _p not in _sys.path: _sys.path.insert(0, _p)
 import os
 import struct
 import sys
