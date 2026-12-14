@@ -18,7 +18,7 @@
 
 ---
 
-## Verified Clone-Null-Proofed Clinical Benchmarks (Passes 331–339)
+## Verified Clone-Null-Proofed Clinical Benchmarks (Passes 331–340)
 
 | Perinatal Stage & Mode | Open PhysioNet Benchmark | Cohort & Signal | Lead Watchmaker v9.2 Signal | Real AUROC ($p$-value) | Spectral Clone Null |
 | :---- | :---- | :---- | :---- | :---- | :---- |
@@ -26,6 +26,7 @@
 | **1b. Birth-Watch Physiological Localization (Pass 339A)** | `ctu-uhb-ctgdb` | Same `n = 89` cohort scanned from `T-64 min` to birth (`T=0`) | **Face 7 (`f7_lyap`)**: null at `T-64..-48m` (`0.457`) & `T-48..-32m` (`0.476`), then **activates sharply at `T-32..-16m`** $\to$ **Stage 2 Snap (`T-16..0m`)** | Lead **`0.696`** (`p = 0.00156`; **Metabolic `0.740`**, `p = 0.00519`) / Snap **`0.678`** (`p = 0.00417`; **Metabolic `0.719`**, `p = 0.0109`) | `0.545` / `0.527` |
 | **2. Womb-Arrhythmia (In-Utero Fetal ECG, Pass 339B)** | `nifeadb` (Behar et al., 2019) | **All 12 arrhythmia (`ARR`)** vs. **14 normal (`NR`)** fetuses, raw 5-ch chest + abdominal ECG *(zero fetal-QRS extraction!)* | **Multi-Window (8x2s) Pillar 8 (`iKPZ`)** | **`0.747`** (`p = 0.0349`) | **`0.529 ± 0.092`** *(K=5 spectral clones)* |
 | **3. NICU-Watch (Newborn Preterm & Apnea)** | Preterm NICU / Sleep Apnea (Passes 331–333) | Cardiorespiratory streams | **Pillar 7 (`pac_innov`)** | Dropped on **`10/10` preterm NICU infants** & **`3/3` borderline apnea patients** | Verified against phase clones |
+| **3b. NICU-EEG Seizure Audit (Pass 340)** | Helsinki Univ. Hospital (`Zenodo 2547147`, Stevenson et al., 2019) | **12 full-term NICU neonates**, 19-ch clinical `.edf` (36 3-expert consensus seizure vs. 36 held-out calm baseline 8s windows, zero-dependency v0.3 EDF+ reader) | **Face 6 (`spatial_coh`)** + **Pillar 12 (`spnr12`)** + **Pillar 9 (`bisp_im`)** | **`0.774`** (`p = 5.57e-05`, **`11/12` paired**, Wilcoxon `p = 9.77e-04`) / `spnr12` **`0.743`** (`p = 3.82e-04`) / `bisp_im` **`0.731`** (`p = 7.74e-04`) | **`0.416`** (`spatial_coh`) / `0.556` (`spnr12`) / `0.458` (`bisp_im`) |
 
 ### Honest Null Audit Note (SUFHSDB Fetal PCG, Pass 338B)
 
@@ -54,4 +55,24 @@ python3 research/guardian_angel_perinatal/watchmaker_guardian_angel_v03.py \
 # 5. Run a full batch cohort evaluation (auto-reads CTU-UHB #pH or NIFEADB ARR_/NR_, or pass --labels labels.csv)
 python3 research/guardian_angel_perinatal/watchmaker_guardian_angel_v03.py \
     --batch-dir ./my_wfdb_cohort/ --mode birth_watch --verify-null 3 --out-json cohort_report.json
+```
+
+---
+
+## One-Command PhysioNet & Zenodo Reproducibility + Interactive HTML Trajectory Explorer
+
+Reproduce the `ctu-uhb-ctgdb`, `nifeadb`, and Helsinki NICU `.edf` (`Zenodo 2547147`, Pass 340) benchmarks directly from open repositories with zero manual downloads:
+
+```sh
+# Fast ~60s verification on real PhysioNet CTU-UHB + NIFEADB records (with trajectory export)
+python3 research/guardian_angel_perinatal/reproduce_guardian_angel_benchmarks.py \
+    --suite quick --clones 2 --export-trajectories --out-json quick_repro.json
+
+# Full benchmark reproduction (Birth-Watch + Womb-Arrhythmia + Helsinki 19-ch NICU EDF EEG)
+python3 research/guardian_angel_perinatal/reproduce_guardian_angel_benchmarks.py \
+    --suite all --clones 5 --out-json guardian_angel_repro.json
+
+# Build a self-contained interactive HTML trajectory & benchmark explorer from your JSON output
+python3 research/guardian_angel_perinatal/generate_trajectory_report.py \
+    --repro-json quick_repro.json --out-html Guardian_Angel_Trajectory_Explorer.html
 ```

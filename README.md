@@ -72,7 +72,7 @@ print("Unified Compass  :", wm.whole_clock_regime_summary_v92(sd))
 | **MIT-BIH Continuous Arrhythmia** | 14 patients (~6.8 hrs), 50s sinus baseline, zero training | Mean AUROC `0.833` (Blind 114: `0.985` / 100% Sens; Blind 205: `0.842` / 100% Sens; 201: `0.964` / 100% Spec) |
 | **CHB-MIT Pediatric Epilepsy EEG** | 14 children (`RG2` + dyadic spatial `fa_oct1`) | `fa_oct1 = 0.828` vs. `0.403` clone; `RG2` rose pre-ictally on `6/6` blind children (`13/14` overall) |
 | **NICU Preterm Infants & Sleep Apnea** | Directed PAC (`pac_innov`) | Dropped on `10/10` NICU preterm infants and `3/3` borderline apnea patients |
-| **Guardian-Angel Perinatal (CTU-UHB / NIFEADB / NICU)** | 89 full-length deliveries + 26 fetal ECGs, zero training | Birth-Watch 2-Stage **`AUROC 0.750 (p=5.65e-05)`** vs. Clone `0.448` (beats FHR Std `0.685`; 32–16 min metabolic lead `0.740`); fetal arrhythmia 8-win `iKPZ 0.747 (p=0.0349)` vs. `K=5` clone `0.529 ± 0.092` |
+| **Guardian-Angel Perinatal (CTU-UHB / NIFEADB / NICU)** | 89 full-length deliveries + 26 fetal ECGs, zero training | Birth-Watch 2-Stage **`AUROC 0.750 (p=5.65e-05)`** vs. Clone `0.448` (beats FHR Std `0.685`; 32–16 min metabolic lead `0.740`); fetal arrhythmia 8-win `iKPZ 0.747 (p=0.0349)` vs. `K=5` clone `0.529 ± 0.092`; Helsinki 19-ch NICU EDF EEG seizures (`n=12`, Pass 340) Face 6 `spatial_coh 0.774 (p=5.57e-05, 11/12 paired)` vs. clone `0.416` & Pillar 12 `spnr12 0.743` |
 
 ---
 
@@ -84,7 +84,7 @@ print("Unified Compass  :", wm.whole_clock_regime_summary_v92(sd))
 - **`watchmaker_ai_monitor.py`** — AI model / latent-stream drift & regime monitor powered by v9.2 + Face 8.
 - **`research/nightwatch_pediatric/`** — `watchmaker_nightwatch_v03.py` (pediatric EEG seizure-watch research prototype).
 - **`research/heartwatch_cardiac/`** — `watchmaker_heartwatch_v01.py` (continuous ECG arrhythmia research prototype).
-- **`research/guardian_angel_perinatal/`** — `watchmaker_guardian_angel_v03.py` (zero-dependency EDF/EDF+ & PhysioNet WFDB loader, continuous rolling labor trajectory, tri-mode Birth-Watch / Womb-Arrhythmia / NICU-Watch detectors, K-clone null verification & batch cohort runner).
+- **`research/guardian_angel_perinatal/`** — `watchmaker_guardian_angel_v03.py`, `reproduce_guardian_angel_benchmarks.py` (one-command PhysioNet & Zenodo reproduction), and `generate_trajectory_report.py` (interactive HTML trajectory explorer).
 - **`gap_clock_tools.py`** — $\mathcal{T}$-equivariant symmetric gap bridging for missing timestamps / NaNs.
 - **`watchmaker_v90_core.py` / `Watchmaker_v90_USER_MANUAL.md` / `watchmaker_v80_core.py` / `USER_MANUAL.md`** — Preserved v9.0 & v8.0 releases for exact reproducibility.
 
