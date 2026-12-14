@@ -179,7 +179,8 @@ def main():
         color="#f8fafc", fontsize=14, fontweight="bold", y=0.985
     )
     plt.tight_layout(rect=[0, 0, 1, 0.96])
-    out_png = "soren_v602_real_gw_trio_atlas.png"
+    os.makedirs("figures", exist_ok=True)
+    out_png = os.path.join("figures", "soren_v602_real_gw_trio_atlas.png")
     plt.savefig(out_png, dpi=160, facecolor=fig.get_facecolor())
     print(f"\n  Saved {out_png} | Total runtime: {time.time() - t0:.1f}s")
 

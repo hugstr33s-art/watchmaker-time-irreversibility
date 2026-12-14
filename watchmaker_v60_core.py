@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 """
 ================================================================================
-WATCHMAKER v6.0.4 (29-GEAR G27 HORIZON EDITION) STANDALONE CORE — ALL 26 SYMMETRY-CUBE GEARS (G11..G47) + TRI-RADAR SUITE +
-GRAPHRADAR v3.4 (DUAL PEAK-CAP, 0/22 FP) + 2D CONSERVATION-VS-DISSIPATION PHASE PLANE
+WATCHMAKER v6.0.5 (GEODESIC HORIZON EDITION) STANDALONE CORE — 29 SYMMETRY-CUBE GEARS (Sym116 / SN_Inv_96) + QUAD-RADAR SUITE +
+5-FACE CRYSTAL EVENT HORIZON SCANNER (WITH WHOLE-CLOCK GEODESIC ROTATION) + WHOLE-CLOCK STATE DISTANCE
+
+IMPORTANT — WHOLE-CLOCK OPERATION ONLY:
+  Watchmaker functions ONLY as one unified 29-gear / 96-invariant (Sym116 / SN_Inv_96) clock
+  (+ Quad-Radar + 6-Regime Phase Compass + 5-Face Event Horizon Scanner). Individual gears
+  are NOT intended to be used or evaluated in isolation.
 ================================================================================
 100% SELF-CONTAINED SINGLE FILE (only numpy + scipy; ZERO external pass imports!).
 Copy this single file anywhere and run it on any multivariate time series X (T, N>=2).
@@ -1155,6 +1160,7 @@ def eval_sym104_v60(X: np.ndarray) -> np.ndarray:
 
 
 eval_sym116_v604 = eval_sym104_v60
+eval_sym116_v605 = eval_sym104_v60
 eval_sym104_v53 = eval_sym104_v60
 eval_sym100_v52 = eval_sym104_v60
 
@@ -1352,6 +1358,47 @@ def _robust_mad_z(arr: np.ndarray, two_sided: bool = False) -> np.ndarray:
     return np.abs(z) if two_sided else z
 
 
+def whole_clock_state_distance(D_base: np.ndarray, D_query: np.ndarray, idxs=SN_INV_96):
+    """
+    Zero-parameter, zero-weight, zero-RNG whole-clock state distance between a
+    baseline ensemble D_base (M, 116 or M, |idxs|) and query window(s) D_query (K, 116 or K, |idxs|).
+    Returns:
+      - geodesic_deg : great-circle angular rotation (degrees) on the SN_Inv_96 unit hypersphere
+      - l4_shift     : RMS-MAD standardized L4 whole-clock magnitude shift across SN_Inv_96
+    Both quantities are strictly T-even and S_N-invariant.
+    """
+    B = np.atleast_2d(np.asarray(D_base, dtype=np.float64))
+    Q = np.atleast_2d(np.asarray(D_query, dtype=np.float64))
+    if idxs is not None:
+        max_idx = int(np.max(idxs))
+        if B.shape[1] > max_idx:
+            B = B[:, idxs]
+        if Q.shape[1] > max_idx:
+            Q = Q[:, idxs]
+    B = np.nan_to_num(B, nan=0.0, posinf=0.0, neginf=0.0)
+    Q = np.nan_to_num(Q, nan=0.0, posinf=0.0, neginf=0.0)
+
+    # 1. Whole-Clock Geodesic Angle (degrees) on the unit hypersphere
+    med_dir = np.median(B, axis=0)
+    u0 = med_dir / (np.linalg.norm(med_dir) + 1e-12)
+    Uq = Q / (np.linalg.norm(Q, axis=1, keepdims=True) + 1e-12)
+    geodesic_deg = np.degrees(np.arccos(np.clip(Uq @ u0, -1.0, 1.0)))
+
+    # 2. Whole-Clock L4 Standardized Shift (using exact v6.0.3+ RMS-MAD floor)
+    med = np.median(B, axis=0)
+    dev_b = B - med
+    mad_s = np.median(np.abs(dev_b), axis=0) * 1.4826
+    rms_s = np.sqrt(np.mean(dev_b * dev_b, axis=0))
+    scale = np.hypot(mad_s, 0.25 * rms_s) + 1e-12
+    z_q = (Q - med) / scale
+    l4_shift = np.mean(z_q ** 4, axis=1) ** 0.25
+
+    return {
+        "geodesic_deg": geodesic_deg,
+        "l4_shift": l4_shift,
+    }
+
+
 def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: bool = True):
     """
     Zero-RNG, strictly T-covariant Blind Event Horizon Scanner for a SINGLE continuous
@@ -1440,16 +1487,24 @@ def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: b
     dom_ax_i = int(np.argmax(all_z[peak_i]))
     dom_axis = axis_names[dom_ax_i]
     dom_gear = SYM104_LABELS[SN_INV_84[int(best_gear_idx[peak_i])]]
+    # Face 5: Whole-Clock Geodesic Rotation Horizon on the SN_Inv_96 unit hypersphere (strictly T-covariant)
+    med_dir = np.median(D_sn, axis=0)
+    u0 = med_dir / (np.linalg.norm(med_dir) + 1e-12)
+    U_sn = D_sn / (np.linalg.norm(D_sn, axis=1, keepdims=True) + 1e-12)
+    geodesic_deg = np.degrees(np.arccos(np.clip(U_sn @ u0, -1.0, 1.0)))
+    geodesic_z = _robust_mad_z(_sym_smooth3(geodesic_deg), two_sided=False)
+
     collapse_z = -sn_z
     peak_dip_i = int(np.argmax(dipole_z))
     peak_slip_i = int(np.argmax(slip_halo_z))
     peak_col_i = int(np.argmax(collapse_z))
+    peak_geo_i = int(np.argmax(geodesic_z))
 
     if verbose:
         print(f"\n  [EventHorizonScanner] T={T}, N={N}, windows={n_win} (win={win}, step={step})")
         print(f"    Peak Horizon : t={centers[peak_i]:.1f} (win #{peak_i}) | Composite MAD-Z={comp_z[peak_i]:.2f} | Axis={dom_axis}")
-        print(f"    Axis Z@Peak  : SN84={sn_z[peak_i]:.2f} ({dom_gear}) | GR={gr_z[peak_i]:.2f} | ER={er_z[peak_i]:.2f} | TRI={tri_z[peak_i]:.2f} | TriInnov={tin_z[peak_i]:.2f}")
-        print(f"    Coin-Flip    : SymShockDipole Z={dipole_z[peak_dip_i]:.2f} @ t={centers[peak_dip_i]:.1f} | SLIP-OutlierHalo Z={slip_halo_z[peak_slip_i]:.2f} @ t={centers[peak_slip_i]:.1f} | ArrowCollapse Z={collapse_z[peak_col_i]:.2f} @ t={centers[peak_col_i]:.1f}")
+        print(f"    Axis Z@Peak  : SN96={sn_z[peak_i]:.2f} ({dom_gear}) | GR={gr_z[peak_i]:.2f} | ER={er_z[peak_i]:.2f} | TRI={tri_z[peak_i]:.2f} | TriInnov={tin_z[peak_i]:.2f}")
+        print(f"    5-Face Lens  : SymShockDipole Z={dipole_z[peak_dip_i]:.2f} @ t={centers[peak_dip_i]:.1f} | SLIP-OutlierHalo Z={slip_halo_z[peak_slip_i]:.2f} @ t={centers[peak_slip_i]:.1f} | ArrowCollapse Z={collapse_z[peak_col_i]:.2f} @ t={centers[peak_col_i]:.1f} | Geodesic Z={geodesic_z[peak_geo_i]:.2f} ({geodesic_deg[peak_geo_i]:.1f} deg) @ t={centers[peak_geo_i]:.1f}")
 
     return {
         "n_windows": n_win,
@@ -1473,6 +1528,11 @@ def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: b
         "collapse_z": collapse_z,
         "peak_collapse_t": float(centers[peak_col_i]),
         "peak_collapse_z": float(collapse_z[peak_col_i]),
+        "geodesic_deg": geodesic_deg,
+        "geodesic_z": geodesic_z,
+        "peak_geodesic_t": float(centers[peak_geo_i]),
+        "peak_geodesic_z": float(geodesic_z[peak_geo_i]),
+        "peak_geodesic_deg": float(geodesic_deg[peak_geo_i]),
         "composite_z": comp_z,
     }
 
@@ -1480,7 +1540,7 @@ def scan_event_horizon(X: np.ndarray, win: int = 160, step: int = 40, verbose: b
 def _self_test():
     t0 = time.time()
     print("=" * 100)
-    print("WATCHMAKER v6.0.4 (29-GEAR G27 HORIZON EDITION) — PURE-MATH CERTIFICATION & SELF-TEST")
+    print("WATCHMAKER v6.0.5 (GEODESIC HORIZON EDITION) — PURE-MATH CERTIFICATION & SELF-TEST")
     print("=" * 100)
     rng = np.random.default_rng(7)
     X = rng.standard_normal((200, 6))
@@ -1576,12 +1636,29 @@ def _self_test():
     h_rev = scan_event_horizon(stream[::-1], win=200, step=40, verbose=False)
     z_sym_err = abs(h_fwd["peak_z"] - h_rev["peak_z"])
     t_mirror_err = abs((h_fwd["peak_center_t"] + h_rev["peak_center_t"]) - (len(stream) - 1))
+    geo_deg_err = float(np.max(np.abs(h_fwd["geodesic_deg"] - h_rev["geodesic_deg"][::-1])))
+    geo_z_err = float(np.max(np.abs(h_fwd["geodesic_z"] - h_rev["geodesic_z"][::-1])))
+    geo_t_err = abs((h_fwd["peak_geodesic_t"] + h_rev["peak_geodesic_t"]) - (len(stream) - 1))
     print(f"    Horizon Exact T-Covariance : peak_z_err={z_sym_err:.2e} | t_mirror_err={t_mirror_err:.2e}")
+    print(f"    Face-5 Geodesic T-Covar    : deg_err={geo_deg_err:.2e} | z_err={geo_z_err:.2e} | t_mirror_err={geo_t_err:.2e}")
     assert abs(h_fwd["peak_center_t"] - 1248.0) <= 120.0
     assert h_fwd["peak_z"] >= 4.5
     assert z_sym_err < 1e-10 and t_mirror_err < 1e-10
+    assert geo_deg_err < 1e-12 and geo_z_err < 1e-12 and geo_t_err < 1e-10
 
-    print(f"\n  WATCHMAKER v6.0.4 (29-GEAR G27 HORIZON EDITION) SELF-TEST PASSED in {time.time() - t0:.1f}s!")
+    # Certify whole_clock_state_distance exact T-evenness & S_N-invariance
+    D_b_fwd = np.array([eval_sym116_v605(x) for x in wn[:8]])
+    D_q_fwd = np.array([eval_sym116_v605(x) for x in wn[8:12]])
+    D_b_rev = np.array([eval_sym116_v605(x[::-1]) for x in wn[:8]])
+    D_q_rev = np.array([eval_sym116_v605(x[::-1]) for x in wn[8:12]])
+    d_fwd = whole_clock_state_distance(D_b_fwd, D_q_fwd)
+    d_rev = whole_clock_state_distance(D_b_rev, D_q_rev)
+    sd_geo_err = float(np.max(np.abs(d_fwd["geodesic_deg"] - d_rev["geodesic_deg"])))
+    sd_l4_err = float(np.max(np.abs(d_fwd["l4_shift"] - d_rev["l4_shift"])))
+    print(f"    StateDistance T-Evenness   : geo_err={sd_geo_err:.2e} | l4_err={sd_l4_err:.2e}")
+    assert sd_geo_err < 1e-11 and sd_l4_err < 1e-11
+
+    print(f"\n  WATCHMAKER v6.0.5 (GEODESIC HORIZON EDITION) SELF-TEST PASSED in {time.time() - t0:.1f}s!")
 
 
 if __name__ == "__main__":

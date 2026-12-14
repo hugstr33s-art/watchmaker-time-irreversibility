@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-CLI Runner for Watchmaker v6.0 (The Horizon Edition):
-  # Multi-block full-clock audit (26 Pure Gears + Quad-Radar Suite + 6-Regime Phase Compass):
+CLI Runner for Watchmaker v6.0.5 (Geodesic Horizon Edition) — Whole-Clock Operation Only:
+  # Multi-block full-clock audit (29 Pure Gears / SN_Inv_96 + Quad-Radar + 6-Regime Phase Compass):
   python3 test_my_data.py your_data.csv --block 180 --skip-header 1
 
   # Single-recording Zero-RNG Blind Event Horizon Scanner (pinpoints WHEN time's arrow ignites):
@@ -22,7 +22,7 @@ import gap_clock_tools as gct
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Run Watchmaker v6.0 (The Horizon Edition) on a CSV/TSV/NPY.")
+    ap = argparse.ArgumentParser(description="Run Watchmaker v6.0.5 (Geodesic Horizon Edition) whole-clock audit or 5-face Event Horizon Scanner on a CSV/TSV/NPY.")
     ap.add_argument("path", help="Path to CSV, TSV, or .npy file (rows=time, cols=T-even observables)")
     ap.add_argument("--block", type=int, default=180, help="Block length T per chunk for multi-block audit (default: 180)")
     ap.add_argument("--horizon", action="store_true", help="Run Zero-RNG Blind Event Horizon Scanner on a single recording")
