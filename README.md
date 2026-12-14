@@ -20,7 +20,7 @@
 | **Test your own CSV / NPY / TXT time series** | `python test_my_data.py your_data.csv` |
 | **Pediatric Epilepsy EEG Monitor (Research Prototype)** | `python research/nightwatch_pediatric/watchmaker_nightwatch_v03.py --self-test` |
 | **Continuous Cardiac Arrhythmia Monitor (Research Prototype)** | `python research/heartwatch_cardiac/watchmaker_heartwatch_v01.py --self-test` |
-| **Guardian-Angel Perinatal Womb-to-Birth Monitor (Research Prototype)** | `python research/guardian_angel_perinatal/watchmaker_guardian_angel_v01.py --self-test` |
+| **Guardian-Angel Perinatal Womb-to-Birth Monitor (Research Prototype)** | `python research/guardian_angel_perinatal/watchmaker_guardian_angel_v02.py --self-test` |
 | **AI Model / Activation Drift Monitor** | `python watchmaker_ai_monitor.py --demo` |
 
 Only `numpy` and `scipy` are required (`pip install numpy scipy`).
@@ -72,7 +72,7 @@ print("Unified Compass  :", wm.whole_clock_regime_summary_v92(sd))
 | **MIT-BIH Continuous Arrhythmia** | 14 patients (~6.8 hrs), 50s sinus baseline, zero training | Mean AUROC `0.833` (Blind 114: `0.985` / 100% Sens; Blind 205: `0.842` / 100% Sens; 201: `0.964` / 100% Spec) |
 | **CHB-MIT Pediatric Epilepsy EEG** | 14 children (`RG2` + dyadic spatial `fa_oct1`) | `fa_oct1 = 0.828` vs. `0.403` clone; `RG2` rose pre-ictally on `6/6` blind children (`13/14` overall) |
 | **NICU Preterm Infants & Sleep Apnea** | Directed PAC (`pac_innov`) | Dropped on `10/10` NICU preterm infants and `3/3` borderline apnea patients |
-| **Guardian-Angel Perinatal (CTU-UHB / NIFEADB / SUFHSDB)** | 93 deliveries + 26 fetal ECGs + 30 fetal PCGs, zero training | Pre-birth `f7_lyap` 32–16 min lead `AUROC 0.696 (p=0.0016)`; fetal arrhythmia `iKPZ 0.741`; preterm PCG `Chrp11 0.809 (p=0.0042)` |
+| **Guardian-Angel Perinatal (CTU-UHB / NIFEADB / NICU)** | 89 full-length deliveries + 26 fetal ECGs, zero training | Birth-Watch 2-Stage **`AUROC 0.750 (p=5.65e-05)`** vs. Clone `0.448` (beats FHR Std `0.685`; 32–16 min metabolic lead `0.740`); fetal arrhythmia `iKPZ 0.741 (p=0.0396)` |
 
 ---
 
@@ -84,7 +84,7 @@ print("Unified Compass  :", wm.whole_clock_regime_summary_v92(sd))
 - **`watchmaker_ai_monitor.py`** — AI model / latent-stream drift & regime monitor powered by v9.2 + Face 8.
 - **`research/nightwatch_pediatric/`** — `watchmaker_nightwatch_v03.py` (pediatric EEG seizure-watch research prototype).
 - **`research/heartwatch_cardiac/`** — `watchmaker_heartwatch_v01.py` (continuous ECG arrhythmia research prototype).
-- **`research/guardian_angel_perinatal/`** — `watchmaker_guardian_angel_v01.py` (unified Womb-Arrhythmia, Womb-Maturation & Birth-Watch perinatal research prototype).
+- **`research/guardian_angel_perinatal/`** — `watchmaker_guardian_angel_v02.py` (unified Womb-Arrhythmia, Womb-Maturation & Birth-Watch perinatal research prototype).
 - **`gap_clock_tools.py`** — $\mathcal{T}$-equivariant symmetric gap bridging for missing timestamps / NaNs.
 - **`watchmaker_v90_core.py` / `Watchmaker_v90_USER_MANUAL.md` / `watchmaker_v80_core.py` / `USER_MANUAL.md`** — Preserved v9.0 & v8.0 releases for exact reproducibility.
 
