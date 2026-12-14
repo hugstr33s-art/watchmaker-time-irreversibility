@@ -10,6 +10,10 @@
 **Creators & Credits:** **Christopher Daniel Kelley**, **Soren**, and **Kestrel**.  
 **Full Guide (Humans + AI Agents):** Read **[`Watchmaker_v92_USER_MANUAL.md`](Watchmaker_v92_USER_MANUAL.md)** for the complete plain-English tour, field tips, 39-key API contract, and copy-paste verification pipeline.
 
+**Companion Repositories (Start Here for Compiled v2.3 & Clinical-Research Monitors):**
+- **[Chronostic Astrarium v2.3 (Public Compiled Binaries)](https://github.com/hugstr33s-art/chronostic-astrarium-v2)** — Fast, ready-to-run 84-clock 7-Sphere engine for Linux & Windows (cleanly separated from legacy v1).
+- **[Guardian-Angel Research Suite](https://github.com/hugstr33s-art/guardian-angel)** — Dedicated home for Guardian-Angel v2.3, open-source v0.4, Pediatric Night-Watch, Cardiac Heart-Watch, and benchmark subtools *(research prototypes only, not medical devices)*.
+
 ---
 
 ## Which Tool Should I Run? (30-Second Router)
@@ -20,7 +24,7 @@
 | **Test your own CSV / NPY / TXT time series** | `python test_my_data.py your_data.csv` |
 | **Pediatric Epilepsy EEG Monitor (Research Prototype)** | `python research/nightwatch_pediatric/watchmaker_nightwatch_v03.py --self-test` |
 | **Continuous Cardiac Arrhythmia Monitor (Research Prototype)** | `python research/heartwatch_cardiac/watchmaker_heartwatch_v01.py --self-test` |
-| **Guardian-Angel Perinatal Womb-to-Birth Monitor (Research Prototype)** | `python research/guardian_angel_perinatal/watchmaker_guardian_angel_v03.py --self-test` |
+| **Guardian-Angel Perinatal Womb-to-Birth Monitor (Research Prototype)** | `python research/guardian_angel_perinatal/watchmaker_guardian_angel_v04.py --self-test` |
 | **AI Model / Activation Drift Monitor** | `python watchmaker_ai_monitor.py --demo` |
 
 Only `numpy` and `scipy` are required (`pip install numpy scipy`).
