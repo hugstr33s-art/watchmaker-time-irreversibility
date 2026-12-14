@@ -88,13 +88,17 @@ print("Unified Compass  :", wm.whole_clock_regime_summary_v92(sd))
 - **`gap_clock_tools.py`** — $\mathcal{T}$-equivariant symmetric gap bridging for missing timestamps / NaNs.
 - **`watchmaker_v90_core.py` / `Watchmaker_v90_USER_MANUAL.md` / `watchmaker_v80_core.py` / `USER_MANUAL.md`** — Preserved v9.0 & v8.0 releases for exact reproducibility.
 
-### Sister Invariant-Pillar Repositories
-- [`turbulence-cascade-invariants`](https://github.com/hugstr33s-art/turbulence-cascade-invariants) (DOI `10.5281/zenodo.25108947`)
-- [`yang-mills-lattice-invariants`](https://github.com/hugstr33s-art/yang-mills-lattice-invariants) (DOI `10.5281/zenodo.25108949`)
-- [`neumann-weil-lift`](https://github.com/hugstr33s-art/neumann-weil-lift) (DOI `10.5281/zenodo.25108871`)
+## Cross-Repo Pure-Math Research Suite
+
+| Repository | Focus | Zenodo Concept DOI |
+| :--- | :--- | :--- |
+| [`watchmaker-time-irreversibility`](https://github.com/hugstr33s-art/watchmaker-time-irreversibility) | Watchmaker v9.2.0 (8 Faces + 12 Pillars) + Night-Watch, Heart-Watch & Guardian-Angel v0.3 | [`10.5281/zenodo.25155760`](https://doi.org/10.5281/zenodo.25155760) |
+| [`turbulence-cascade-invariants`](https://github.com/hugstr33s-art/turbulence-cascade-invariants) | 3D Navier-Stokes LES SGS closures (`GI-Vreman-SVS`, Canonical Cartesian Split) & Operator Senses | [`10.5281/zenodo.25108947`](https://doi.org/10.5281/zenodo.25108947) |
+| [`yang-mills-lattice-invariants`](https://github.com/hugstr33s-art/yang-mills-lattice-invariants) | 3D/4D $SU(N)$ Lattice Yang-Mills Monte Carlo suite, complex mobility hysteresis & Operator Senses | [`10.5281/zenodo.25108949`](https://doi.org/10.5281/zenodo.25108949) |
+| [`neumann-weil-lift`](https://github.com/hugstr33s-art/neumann-weil-lift) | Neumann-Weil explicit-formula spectral lift, BSD ranks & Quantum Phase Compass | [`10.5281/zenodo.25108871`](https://doi.org/10.5281/zenodo.25108871) |
 
 ---
 
 ## Mandatory Scientific & Medical Boundaries
 - **Whole-Clock Operation Only:** Watchmaker functions strictly as one unified clock (8 Faces + 12 Pillars). Do not extract or evaluate individual gears in isolation.
-- **Research Prototypes Only:** Watchmaker and its physiological monitors (Night-Watch, Heart-Watch, NICU-Watch) are **open-source mathematical research instruments**, not FDA-cleared or CE-marked medical devices, and must never be used for clinical diagnosis or patient care without formal clinical validation and regulatory approval.
+- **Research Prototypes Only:** Watchmaker and its physiological monitors (Night-Watch, Heart-Watch, Guardian-Angel / NICU-Watch) are **open-source mathematical research instruments**, not FDA-cleared or CE-marked medical devices, and must never be used for clinical diagnosis or patient care without formal clinical validation and regulatory approval.
