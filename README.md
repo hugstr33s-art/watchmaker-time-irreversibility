@@ -12,7 +12,7 @@
 
 **Companion Repositories (Start Here for Compiled v2.3 & Clinical-Research Monitors):**
 - **[Chronostic Astrarium v2.3 (Public Compiled Binaries)](https://github.com/hugstr33s-art/chronostic-astrarium-v2)** — Fast, ready-to-run 84-clock 7-Sphere engine for Linux & Windows (cleanly separated from legacy v1).
-- **[Guardian-Angel Research Suite](https://github.com/hugstr33s-art/guardian-angel)** — Dedicated home for Guardian-Angel v2.3, open-source v0.4, Pediatric Night-Watch, Cardiac Heart-Watch, and benchmark subtools *(research prototypes only, not medical devices)*.
+- **[Guardian-Angel v1.0.0 Research Suite](https://github.com/hugstr33s-art/guardian-angel)** — Dedicated biomedical research focus build of Astrarium v2.3.0 (2-Tier Meta-Supervisor, Perinatal/NICU, Night-Watch, Heart-Watch, Breath-Watch, Sepsis-Watch) plus open-source Watchmaker v9.2 subtools *(research prototypes only, not medical devices)*.
 
 ---
 
