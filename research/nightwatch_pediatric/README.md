@@ -6,6 +6,14 @@
 > **WHOLE-CLOCK-ONLY RULE:**  
 > Watchmaker operates strictly as **one integrated whole clock** (`watchmaker_v85_dev.py`). Never extract or evaluate individual gears as standalone pass/fail detectors. Night-Watch v0.2 combines simultaneous whole-clock face consensus (2-face quorum across orthogonal temporal, spatial, and cross-scale invariants) with a causal rolling quiet-baseline.
 
+
+> **New — Night-Watch v0.3 (`watchmaker_nightwatch_v03.py`, Powered by Watchmaker v9.0):**  
+> Upgrades the whole-clock engine to `watchmaker_v90_core.py` with **Face 8 Algebraic Reference Manifold** (`prepare_baseline_v86`), cutting streaming CPU latency by **~3.9×** (`~2.7 s -> ~0.70 s` per 10-second 6-channel window on 2 CPU cores), adding reflection-padded FFTs + $\mathcal{T}$-equivariant linear-bridge detrending, and surfacing the v9.0 Timeline Compass `(TL, Chrp11)` + Unified Core Compass (`whole_clock_regime_summary_v90`) alongside the untouched Pass 330 `v0.2` baseline.
+> ```bash
+> python3 research/nightwatch_pediatric/watchmaker_nightwatch_v03.py --self-test
+> python3 research/nightwatch_pediatric/watchmaker_nightwatch_v03.py --edf recording.edf --mode balanced
+> ```
+
 ---
 
 ## Why We Built This & Please Share Freely

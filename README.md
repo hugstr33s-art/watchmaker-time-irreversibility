@@ -1,4 +1,48 @@
-# Watchmaker v8.0 (Triad Meridian Edition) — Zero-Training, Symmetry-Certified 6-Face Temporal & Spatial Time-Irreversibility Clock
+# Watchmaker v9.0 ("God's Clock Edition") — Zero-Training, Symmetry-Certified 8-Face, 11-Pillar Time-Irreversibility Clock
+
+> **Full User's Manuals (Humans & AI Agents):** See **[`Watchmaker_v90_USER_MANUAL.md`](Watchmaker_v90_USER_MANUAL.md)** for Watchmaker v9.0 (8 Faces + 11 Pure-Math Pillars + Face 8 $O(1)$ Algebraic Reference Manifold + Timeline Compass + Unified Core Compass), and **[`USER_MANUAL.md`](USER_MANUAL.md)** for the full v8.0 reference.
+
+> **IMPORTANT — Watchmaker Functions Only as a Whole Clock (Do Not Isolate Individual Gears):**  
+> Watchmaker is engineered and certified strictly as **one complete, integrated whole clock** (`watchmaker_v90_core.py`, 100% backwards-compatible with all 64 `watchmaker_v80_core.py` public functions; zero weights, zero training, zero RNG). **Individual gears are NOT intended to be extracted, evaluated, or used outside the full clock.**
+
+> **New & Upgraded Open-Source Research Monitors Powered by Watchmaker v9.0 (Research Prototypes Only — Not FDA-Cleared/CE-Marked Medical Devices):**
+> - **Night-Watch v0.3 (Pediatric EEG Pre-Ictal Monitor):** **[`research/nightwatch_pediatric/`](research/nightwatch_pediatric/README.md)** — upgraded to `watchmaker_v90_core.py` with **Face 8 $O(1)$ Algebraic Reference Manifold** (`~3.9×` faster CPU streaming: `~2.7 s -> ~0.70 s` per 10s 6-ch window), reflection-padded FFTs + linear-bridge detrending, and Timeline Compass `(TL, Chrp11)` alongside untouched `v0.2` (14 CHB-MIT children / 9.62 calm hours).
+> - **Heart-Watch v0.1 (Continuous ECG Arrhythmia Monitor):** **[`research/heartwatch_cardiac/`](research/heartwatch_cardiac/README.md)** — zero-training 2-lead ECG monitor calibrated on 50s of normal sinus via Face 8 (`~0.54 s` per 10s window on CPU); verified on **14 continuous PhysioNet MIT-BIH recordings (~6.8 hours)** at **0.833 Mean AUROC** (Blind 114: `0.985` / 100% Sens; Blind 205: `0.842` / 100% Sens).
+> - **AI Training & Alignment Monitor (`watchmaker_ai_monitor.py`) & CLI Runner (`test_my_data.py`):** Upgraded to `watchmaker_v90_core.py` with Face 8 $O(1)$ caching, Timeline Compass, and `whole_clock_regime_summary_v90`.
+
+## Watchmaker v9.0 ("God's Clock Edition") — Quickstart (CPU-Only, Zero Training, Zero RNG)
+```bash
+git clone https://github.com/hugstr33s-art/watchmaker-time-irreversibility.git
+cd watchmaker-time-irreversibility
+pip install -r requirements.txt
+
+# 1. Pure-Math Symmetry Certification (~27s, 8 Faces + 11 Pillars + Timeline Compass, zero RNG)
+python3 watchmaker_v90_core.py
+
+# 2. Night-Watch v0.3 Pediatric EEG Self-Test (~0.70s/window via Face 8 O(1) cache)
+python3 research/nightwatch_pediatric/watchmaker_nightwatch_v03.py --self-test
+
+# 3. Heart-Watch v0.1 Continuous ECG Self-Test (~0.54s/window via Face 8 O(1) cache)
+python3 research/heartwatch_cardiac/watchmaker_heartwatch_v01.py --self-test
+
+# 4. AI Safety & Alignment Self-Proof (4-Head Transformer, Face 8 O(1) cache, zero labels)
+python3 watchmaker_ai_monitor.py --demo
+
+# 5. Run on Your Own Telemetry CSV / TSV / NPY (Whole-Clock Audit + v9.0 Timeline Compass)
+python3 test_my_data.py your_data.csv --horizon --win 200 --step 40
+```
+
+### What's New in `watchmaker_v90_core.py` (100% Pure Math, Zero Weights, Zero RNG)
+- **Reflection-Padded FFTs (Pillars 4, 6, 7) + $\mathcal{T}$-Equivariant Linear-Bridge Detrending (Pillar 9):** Eliminates boundary Gibbs ringing on drifting real-world windows ($X[0] \neq X[-1]$).
+- **Pillar 8 (`probe_isotropic_kpz_v88`):** Spatially isotropic roughness-to-velocity flux (`T-ODD <= 6.94e-18`, `Z2-ODD = 0.00`, `S_N = 0.00`, 50σ glitch-immune).
+- **Face 7 (`probe_recurrence_lyapunov_v90`) & Pillar 9 (`probe_resonant_bispectrum_v90`):** State-space forward-vs-backward Lyapunov contraction geometry and linear-bridge-detrended 3-wave resonant frequency-triad bispectrum ($f_1 + f_2 = f_3$).
+- **Pillar 10 (`probe_intra_window_accel_v90`) + Timeline Compass (`probe_timeline_compass_v90`) + Pillar 11 (`probe_spectral_chirp_v90`):** Exact `0.00e+00` symmetries; `(TL, Chrp11)` distinguishes approaching tipping/wave emergence (`TL > 0, Chrp11 < 0`) from post-event recovery/ringdown (`TL < 0, Chrp11 > 0`) and broadband gain drift (`TL > 0, Chrp11 ≈ 0`).
+- **Face 8 — Algebraic Reference Manifold (`encode_clock_state_v90`, `merge_clock_states_v90`, `compare_clock_state_v90`, `prepare_baseline_v86`):** Pure-math abelian monoid baseline cache with $O(1)$ scaling independent of baseline size $M$, up to `6.71×` speedup, and zero raw baseline replay during streaming.
+- **Unified Core Compass (`whole_clock_regime_summary_v90(sd)`):** Synthesizes all 8 Faces + 11 Pillars into a single human/AI diagnosis inside the core clock.
+
+---
+
+## Watchmaker v8.0 (Triad Meridian Edition) — Preserved Baseline — Zero-Training, Symmetry-Certified 6-Face Temporal & Spatial Time-Irreversibility Clock
 
 > **Full User's Manual (Humans & AI Agents):** See **[`USER_MANUAL.md`](USER_MANUAL.md)** for complete step-by-step directions, decision matrices, $\mathcal{T}$-even pre-processing rules, and an AI/Autonomous Agent programmatic integration & diagnostic protocol.
 

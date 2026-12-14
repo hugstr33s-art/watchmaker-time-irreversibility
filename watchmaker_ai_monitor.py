@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 watchmaker_ai_monitor.py — Zero-Training AI Training & Alignment Drift Monitor
-Powered by Watchmaker v8.0 ("Triad Meridian Edition")
+Powered by Watchmaker v9.0 ("God's Clock Edition" — 8 Faces, 11 Pure-Math Pillars,
+Face 8 O(1) Algebraic Reference Manifold, & Unified Core Compass)
 
 A pure-math, CPU-only, zero-RNG monitor that watches internal training or inference
 telemetry (loss, attention entropy, representation rank, head similarity, residual norm,
@@ -10,12 +11,13 @@ gradient norm, etc.) and flags:
   2. Representation / Attention Collapse (even while held-out accuracy stays 100%)
   3. Sudden Catastrophic Forgetting / Regime Cliffs
   4. Single-channel 50-sigma telemetry/gradient glitches (rejected via Face-6 lock)
+  5. Approaching Tipping vs. Post-Event Recovery vs. Broadband Gain Drift via v9.0 (TL, Chrp11)
 
 Usage (3-line Python integration):
     from watchmaker_ai_monitor import WatchmakerAIMonitor
     mon = WatchmakerAIMonitor(window_size=80)
-    mon.fit_baseline(healthy_telemetry_windows)   # even M = 1 window works!
-    report = mon.score_window(new_telemetry_window)
+    mon.fit_baseline(healthy_telemetry_windows)   # Face 8 O(1) monoid cache; even M = 1 works!
+    report = mon.score_windows([new_telemetry_window])
 
 Usage (CLI on any CSV training log):
     python3 watchmaker_ai_monitor.py --csv my_training_log.csv --win 80 --base-windows 3
@@ -35,7 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-import watchmaker_v80_core as wm
+import watchmaker_v90_core as wm
 from gap_clock_tools import symmetric_gap_bridge
 
 
@@ -67,12 +69,12 @@ def indep_phase_clone(X: np.ndarray, seed: int = 0) -> np.ndarray:
 
 
 class WatchmakerAIMonitor:
-    """Whole-clock v8.0 Triad Meridian monitor for AI training & inference telemetry."""
+    """Whole-clock v9.0 God's Clock monitor for AI training & inference telemetry (Face 8 O(1) cache)."""
 
     def __init__(self, window_size: int = 80):
         self.window_size = int(window_size)
         self.base_windows = []
-        self.D_base = None
+        self.pb = None
 
     def _clean(self, X: np.ndarray) -> np.ndarray:
         X = np.asarray(X, dtype=np.float64)
@@ -81,12 +83,12 @@ class WatchmakerAIMonitor:
         return X
 
     def fit_baseline(self, baseline_windows: list) -> dict:
-        """Anchor the whole clock on M >= 1 settled healthy telemetry windows of shape (T, N)."""
+        """Anchor the whole clock on M >= 1 settled healthy telemetry windows via Face 8 Algebraic Reference Manifold."""
         self.base_windows = [self._clean(w) for w in baseline_windows]
-        self.D_base = np.array([wm.eval_sym104_v60(w) for w in self.base_windows])
+        self.pb = wm.prepare_baseline_v86(self.base_windows, idxs=wm.SN_INV_96)
         probe = wm.whole_clock_state_distance(
-            self.D_base, self.D_base[:1],
-            base_recordings=self.base_windows, query_recordings=self.base_windows[:1],
+            self.pb["D_base"], self.pb["D_base"][:1],
+            prepared_baseline=self.pb, query_recordings=self.base_windows[:1],
         )
         return {
             "baseline_n": int(probe["baseline_n"]),
@@ -94,34 +96,47 @@ class WatchmakerAIMonitor:
             "baseline_snr": float(probe["baseline_snr"]),
             "recommended_metric": probe["recommended_metric"],
             "baseline_unsettled_warning": bool(probe["baseline_unsettled_warning"]),
+            "face8_monoid_cached": True,
         }
 
     def score_windows(self, query_windows: list) -> dict:
-        """Score one or more new telemetry windows against the anchored healthy baseline."""
-        if self.D_base is None:
+        """Score one or more new telemetry windows against the Face 8 anchored healthy baseline."""
+        if self.pb is None:
             raise RuntimeError("Call fit_baseline() before score_windows().")
         qw = [self._clean(w) for w in query_windows]
-        Dq = np.array([wm.eval_sym104_v60(w) for w in qw])
+        Dq = np.array([wm.eval_sym116_v605(w) for w in qw], dtype=np.float64)
         d = wm.whole_clock_state_distance(
-            self.D_base, Dq, base_recordings=self.base_windows, query_recordings=qw
+            self.pb["D_base"], Dq, prepared_baseline=self.pb, query_recordings=qw
         )
 
         def _tolist(v):
             return None if v is None else [float(x) for x in v]
 
+        def _extract(seq, key):
+            if seq is None:
+                return None
+            return [None if item is None else float(item[key]) for item in seq]
+
         return {
             "recommended_metric": d["recommended_metric"],
             "baseline_unsettled_warning": bool(d["baseline_unsettled_warning"]),
+            "regime_summary_v90": wm.whole_clock_regime_summary_v90(d),
             "arcsinh_shift": _tolist(d["arcsinh_shift"]),
             "geodesic_deg": _tolist(d["geodesic_deg"]),
             "breakout_ratio": _tolist(d["breakout_ratio"]),
             "face6_coh_l4": _tolist(d["face6_coh_l4"]),
+            "face6_coh_arcsinh": _tolist(d["face6_coh_arcsinh"]),
             "face6_coh_breakout_ratio": _tolist(d["face6_coh_breakout_ratio"]),
             "face6_coh_gear": d["face6_coh_gear"],
             "face6_breath_bulk": _tolist(d["face6_breath_bulk"]),
             "face6_spatial_coh": _tolist(d["face6_spatial_coh"]),
             "face6_spatial_innov": _tolist(d["face6_spatial_innov"]),
             "face6_flow_align": _tolist(d["face6_flow_align"]),
+            "face7_timeline_arrow": _extract(d.get("face7_timeline"), "timeline_arrow"),
+            "face7_spectral_chirp": _extract(d.get("face7_chirp"), "spec_chirp"),
+            "face7_rec_lyap": _extract(d.get("face7_rec_lyap"), "rec_lyap"),
+            "face7_bisp_im": _extract(d.get("face7_bisp"), "bisp_im"),
+            "face7_accel_mad": _extract(d.get("face7_accel"), "accel_mad"),
         }
 
     def scan_full_run(self, telemetry: np.ndarray, step: int = 20) -> dict:
@@ -267,9 +282,9 @@ class _Mini4HeadTransformer:
 
 def run_demo():
     t0 = time.time()
-    print("=" * 88)
-    print("WATCHMAKER v8.0.0 — 60-SECOND AI SAFETY & ALIGNMENT SELF-PROOF (PURE CPU, ZERO LABELS)")
-    print("=" * 88)
+    print("=" * 94)
+    print("WATCHMAKER v9.0 (GOD'S CLOCK EDITION) — AI SAFETY & ALIGNMENT SELF-PROOF (PURE CPU, FACE 8)")
+    print("=" * 94)
     rng_ev = np.random.default_rng(999)
     X_ev = rng_ev.integers(0, 16, size=(256, 6))
     y_ev = (X_ev[:, 0] + X_ev[:, 3]) % 4
@@ -330,23 +345,30 @@ def run_demo():
     ca = wm.watchmaker_v60_core_audit("AI_Demo_CloneNull", clones, is_control=True, verbose=False)
     print(f"  Same-window clone null (12 windows): {ca['sn_inv_84']['verdict']} (d = {ca['sn_inv_84']['d']:+.2f})\n")
 
-    keys = ["geodesic_deg", "arcsinh_shift", "face6_coh_l4", "face6_breath_bulk", "face6_spatial_coh", "face6_spatial_innov"]
+    keys = [
+        "geodesic_deg", "arcsinh_shift", "face6_coh_arcsinh",
+        "face6_breath_bulk", "face6_spatial_coh", "face6_spatial_innov",
+        "face7_spectral_chirp",
+    ]
     for reg in regimes[1:]:
         a0 = np.mean([r["acc0"] for r in data[reg]])
         a1 = np.mean([r["acc1"] for r in data[reg]])
         parts = []
         for k in keys:
-            neg = [v for r in data["Healthy_Control"] for v in r["scores"][k]]
-            pos = [v for r in data[reg] for v in r["scores"][k]]
+            neg = [v for r in data["Healthy_Control"] if r["scores"].get(k) is not None for v in r["scores"][k] if v is not None]
+            pos = [v for r in data[reg] if r["scores"].get(k) is not None for v in r["scores"][k] if v is not None]
+            if len(neg) < 2 or len(pos) < 2:
+                continue
             au, _ = _auroc(neg, pos)
-            parts.append(f"{k.replace('face6_','F6_').replace('_shift','')}={au:.3f}")
+            parts.append(f"{k.replace('face6_','F6_').replace('face7_','F7_').replace('_shift','').replace('spectral_','')}={au:.3f}")
         print(f"  [{reg:22s}] Eval Acc: {a0:.3f} -> {a1:.3f} | " + " | ".join(parts))
+        print(f"    v9.0 Core Compass (seed 0): {data[reg][0]['scores']['regime_summary_v90']}")
 
-    print(f"\nSelf-proof complete in {time.time()-t0:.1f}s on CPU (zero training, zero labels).")
+    print(f"\nSelf-proof complete in {time.time()-t0:.1f}s on CPU (zero training, zero labels, Face 8 O(1) cache).")
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Watchmaker v8.0.0 Zero-Training AI Telemetry Monitor")
+    ap = argparse.ArgumentParser(description="Watchmaker v9.0 Zero-Training AI Telemetry Monitor")
     ap.add_argument("--demo", action="store_true", help="Run self-contained 4-Head Transformer self-proof")
     ap.add_argument("--csv", type=str, help="Path to CSV training telemetry log (rows=steps, cols=metrics)")
     ap.add_argument("--win", type=int, default=80, help="Window length in steps (default: 80)")
