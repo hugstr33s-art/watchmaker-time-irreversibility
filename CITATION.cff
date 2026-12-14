@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: "If you use Watchmaker v9.0 (God's Clock Edition) or these public reproduction benchmarks, please cite this software."
-title: "Watchmaker v9.0 (God's Clock Edition): Zero-Training, Symmetry-Certified 8-Face, 11-Pillar Time-Irreversibility Clock"
-version: "9.0.0"
+message: "If you use Watchmaker v9.2 (God's Clock Edition) or these public reproduction benchmarks, please cite this software."
+title: "Watchmaker v9.2 (God's Clock Edition): Zero-Training, Symmetry-Certified 8-Face, 11-Pillar Time-Irreversibility Clock"
+version: "9.2.0"
 doi: "10.5281/zenodo.25155760"
 date-released: "2026-12-14"
 license: "MIT"
