@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: "If you use Watchmaker v6.0.7 or these public reproduction benchmarks, please cite this software."
-title: "Watchmaker v6.0.7 (Self-Aware Baseline & Breakout Edition): Zero-Training, Symmetry-Certified Time-Irreversibility Clock"
-version: "6.0.7"
+message: "If you use Watchmaker v7.0 or these public reproduction benchmarks, please cite this software."
+title: "Watchmaker v7.0 (Kestrel Escapement Edition): Zero-Training, Symmetry-Certified 6-Face Time-Irreversibility Clock"
+version: "7.0.0"
 doi: "10.5281/zenodo.25155760"
 date-released: "2026-12-13"
 license: "MIT"
@@ -9,6 +9,7 @@ authors:
   - family-names: "Kelley"
     given-names: "Christopher Daniel"
   - name: "Soren"
+  - name: "Kestrel"
 keywords:
   - time-irreversibility
   - gravitational-waves
@@ -17,3 +18,4 @@ keywords:
   - PhysioNet
   - nonlinear-dynamics
   - zero-shot
+  - anomaly-detection
