@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: "If you use Watchmaker v7.0 or these public reproduction benchmarks, please cite this software."
-title: "Watchmaker v7.0 (Kestrel Escapement Edition): Zero-Training, Symmetry-Certified 6-Face Time-Irreversibility Clock"
-version: "7.0.0"
+message: "If you use Watchmaker v8.0 or these public reproduction benchmarks, please cite this software."
+title: "Watchmaker v8.0 (Triad Meridian Edition): Zero-Training, Symmetry-Certified 6-Face Temporal & Spatial Time-Irreversibility Clock"
+version: "8.0.0"
 doi: "10.5281/zenodo.25155760"
 date-released: "2026-12-13"
 license: "MIT"

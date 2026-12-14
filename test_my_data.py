@@ -17,7 +17,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-import watchmaker_v60_core as core
+try:
+    import watchmaker_v80_core as core
+except ImportError:
+    import watchmaker_v60_core as core
 import gap_clock_tools as gct
 
 

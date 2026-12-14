@@ -31,9 +31,12 @@ for p in (HERE, WM_DIR, TURB_DIR):
         sys.path.insert(0, p)
 
 try:
-    import watchmaker_v70_core as wm
+    import watchmaker_v80_core as wm
 except ImportError:
-    import watchmaker_v60_core as wm
+    try:
+        import watchmaker_v70_core as wm
+    except ImportError:
+        import watchmaker_v60_core as wm
 
 LABELS = wm.SYM104_LABELS
 SN96 = list(wm.SN_INV_96)

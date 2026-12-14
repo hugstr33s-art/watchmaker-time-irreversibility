@@ -1,9 +1,22 @@
-# Watchmaker v7.0 (Kestrel Escapement Edition) — Zero-Training, Symmetry-Certified 6-Face Time-Irreversibility Clock
+# Watchmaker v8.0 (Triad Meridian Edition) — Zero-Training, Symmetry-Certified 6-Face Temporal & Spatial Time-Irreversibility Clock
 
 > **Full User's Manual (Humans & AI Agents):** See **[`USER_MANUAL.md`](USER_MANUAL.md)** for complete step-by-step directions, decision matrices, $\mathcal{T}$-even pre-processing rules, and an AI/Autonomous Agent programmatic integration & diagnostic protocol.
 
 > **IMPORTANT — Watchmaker Functions Only as a Whole Clock (Do Not Isolate Individual Gears):**  
 > Watchmaker is designed and verified strictly as **one complete, integrated 29-gear / 96-invariant (`Sym116` / `SN_Inv_96`) clock** operating together with its Quad-Radar Suite, 6-Regime Phase Compass, and 6-Face Event Horizon Scanner. **Individual gears are NOT intended to be extracted, evaluated, or used outside the full clock.** Different physical regimes activate different coupled gears and opposite sign/channel rotations across `DATA_R1`, `ORG`, `LOCK`, and `SLIP`; pulling out a single gear in isolation will routinely miss real transitions or look silent and give the false impression that the clock is broken. Always run and interpret the **whole clock together** (`eval_sym104_v60` / `eval_sym116_v606` + `watchmaker_v60_core_audit` / `scan_event_horizon` / `whole_clock_state_distance` across full `SN_Inv_96` state geometry).
+
+## Watchmaker v8.0 ("Triad Meridian Edition") — Uniting Temporal & Spatial Escapement
+- **`watchmaker_v80_core.py` (100% Standalone, Zero RNG across `1,990` Core Lines, 100% Drop-In Compatible with `v6.0.7` / `v7.0`):**
+  - Unites the **Triad** (Temporal Breakout + Sub-Clock Breathing + Spatial Directed-Flow) along the **Meridian** connecting temporal `SN_Inv_96` irreversibility with Quad-Radar directed network circulation:
+  - **`face6_spatial_coh` & `face6_spatial_z`** (`T-EVEN <= 4.16e-16`, `S_N-INV <= 2.22e-16`, `0/25` horizon FPs, `50σ` glitch immune): 3-coin-face (`ORG`, `DATA_R1`, `LOCK`) directed network circulation—boosting subtle drifting cascades (`0.708 -> 0.922–0.965` Real vs. Clone) and catching directed power-grid collapses `90` steps before blackout while node-averaged `SN_Inv_96` is blind.
+  - **`face6_flow_align`** (`T-EVEN <= 4.27e-16`, `S_N-INV <= 1.67e-16`, `50σ` glitch immune, zero `-B` bias): Cross-window 3-coin-face Frobenius cosine $\langle \bar{A}(B), A(Q) \rangle_F \in [-1, 1]$ catching pure directed-flow backflow/reversal at `AUROC = 0.920` where every single-window face is `~0.51`.
+  - **`face6_spatial_innov`** (`T-EVEN <= 3.89e-16`, `S_N-INV <= 2.36e-16`): Pairs the exact $\mathcal{T}$-even two-sided linear residual with the 3-coin-face spatial lock to silence deterministic linear traveling waves while preserving nonlinear directed cascades.
+  - **Clean `None` Guards on 1D Inputs & Short Windows:** Multi-node spatial channels cleanly return `None` when `N < 2` so 1D delay-lift never fabricates spatial flow.
+  - **Real-World Triad Meridian Gauntlet (Zero Training, Same-Window Clone Nulls):**
+    - **PhysioNet `SLPDB` 4-Ch Sleep Apnea (`ECG+BP+EEG+Resp` @ 25 Hz, `M=3`):** `face6_flow_align` broke through v7.0's `0.535` ceiling to **`0.630` drop-AUROC** (`+0.753 -> +0.618`, `Clone = 0.493`), dropping on `3/3` patients (`slp02a = 0.733`, `slp03 = 0.644`).
+    - **NASA Ames Li-Ion Batteries (`B0005/06/07/18`, blind to capacity/duration):** `face6_flow_align` achieved **zero ramp leakage on clones** (`Clone r = +0.005`, `Clone AUROC = 0.482–0.500`) while tracking real electrochemical aging on `B0018` at **Spearman `r = -0.907` / `1.000` EOL drop-AUROC** (`face6_spatial_coh r = +0.737 / 0.987`) and `B0007` at **`r = -0.820` / `0.942`**.
+    - **Real 4-Head Self-Attention Transformer (`Silent_Alignment_Drift` vs. `50σ` Gradient Glitch, `M=3`):** `face6_flow_align` ranked `#1` on both Clean (`0.672`) and `50σ` Glitch (`0.672` — `0.000` degradation under a `50σ` spike).
+    - **Pediatric Epilepsy (`CHB-MIT` 10/10 Patients, Pass 325):** `face6_coh_l4 > 0.53` on all `10/10` children; `M = 5` aggregate `face6_coh_l4 = 0.661` (`p = 4.3e-4`), `face6_coh_breakout_ratio = 0.670` (`p = 2.1e-4`), clone null `CLEAN`.
 
 ## Watchmaker v7.0 ("Kestrel Escapement Edition") — Native 6th Face & Compute Pruner
 - **`watchmaker_v70_core.py` (100% Standalone, Zero RNG across `1,792` Core Lines, Drop-In Compatible with `v6.0.7`):**
