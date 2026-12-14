@@ -5,6 +5,34 @@
 > **IMPORTANT — Watchmaker Functions Only as a Whole Clock (Do Not Isolate Individual Gears):**  
 > Watchmaker is designed and verified strictly as **one complete, integrated 29-gear / 96-invariant (`Sym116` / `SN_Inv_96`) clock** operating together with its Quad-Radar Suite, 6-Regime Phase Compass, and 6-Face Event Horizon Scanner. **Individual gears are NOT intended to be extracted, evaluated, or used outside the full clock.** Different physical regimes activate different coupled gears and opposite sign/channel rotations across `DATA_R1`, `ORG`, `LOCK`, and `SLIP`; pulling out a single gear in isolation will routinely miss real transitions or look silent and give the false impression that the clock is broken. Always run and interpret the **whole clock together** (`eval_sym104_v60` / `eval_sym116_v606` + `watchmaker_v60_core_audit` / `scan_event_horizon` / `whole_clock_state_distance` across full `SN_Inv_96` state geometry).
 
+## Prove It Yourself in Under 60 Seconds (CPU-Only, Zero Training, Zero RNG)
+Clone the repo, install `numpy` + `scipy`, and verify Watchmaker v8.0.0 ("Triad Meridian Edition") on your own laptop:
+
+```bash
+git clone https://github.com/hugstr33s-art/watchmaker-time-irreversibility.git
+cd watchmaker-time-irreversibility
+pip install -r requirements.txt
+
+# 1. Pure-Math Symmetry Certification (~16s, double-precision <= 1e-13, zero RNG)
+python3 watchmaker_v80_core.py
+
+# 2. AI Safety & Alignment Self-Proof (~28s, pure NumPy 4-Head Transformer, zero downloads)
+#    Catches Attention Collapse (at 100% eval acc), Silent Alignment Drift, & Sudden Forgetting
+python3 watchmaker_ai_monitor.py --demo
+#    Or run directly on your own CSV training telemetry log:
+python3 watchmaker_ai_monitor.py --csv my_training_log.csv --win 80 --base-windows 3
+
+# 3. Pediatric Epilepsy Pre-Ictal Self-Proof (streams live PhysioNet CHB-MIT byte ranges)
+python3 benchmarks/prove_it_chbmit_v80.py          # fast 3-patient check (~2 min)
+python3 benchmarks/prove_it_chbmit_v80.py --all    # full 10-patient cohort (~5 min)
+
+# 4. Li-Ion Battery Aging Self-Proof (NASA Ames B0005/06/07/18, blind to capacity & duration)
+python3 benchmarks/prove_it_nasa_battery_v80.py --data-dir /path/to/nasa_mat_files
+
+# 5. Run on Your Own Telemetry CSV / TSV / NPY (Whole-Clock Audit or Blind Event Horizon)
+python3 test_my_data.py your_data.csv --horizon --win 200 --step 40
+```
+
 ## Watchmaker v8.0 ("Triad Meridian Edition") — Uniting Temporal & Spatial Escapement
 - **`watchmaker_v80_core.py` (100% Standalone, Zero RNG across `1,990` Core Lines, 100% Drop-In Compatible with `v6.0.7` / `v7.0`):**
   - Unites the **Triad** (Temporal Breakout + Sub-Clock Breathing + Spatial Directed-Flow) along the **Meridian** connecting temporal `SN_Inv_96` irreversibility with Quad-Radar directed network circulation:
