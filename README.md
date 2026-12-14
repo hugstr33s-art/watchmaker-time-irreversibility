@@ -29,7 +29,13 @@ python3 benchmarks/prove_it_chbmit_v80.py --all    # full 10-patient cohort (~5 
 # 4. Li-Ion Battery Aging Self-Proof (NASA Ames B0005/06/07/18, blind to capacity & duration)
 python3 benchmarks/prove_it_nasa_battery_v80.py --data-dir /path/to/nasa_mat_files
 
-# 5. Run on Your Own Telemetry CSV / TSV / NPY (Whole-Clock Audit or Blind Event Horizon)
+# 5. Volcanic Precursor Self-Proof (~26s, live IRIS Kilauea 2018 3-comp Steim-2 MiniSEED, zero extra deps)
+python3 benchmarks/prove_it_kilauea_v80.py
+
+# 6. ICU Critical Care Self-Proof (PhysioNet MIMICDB 25 Hz ECG+ABP+RESP hypotension; requires wfdb)
+python3 benchmarks/prove_it_mimic_icu_v80.py
+
+# 7. Run on Your Own Telemetry CSV / TSV / NPY (Whole-Clock Audit or Blind Event Horizon)
 python3 test_my_data.py your_data.csv --horizon --win 200 --step 40
 ```
 
