@@ -11,8 +11,9 @@
 **Full Guide (Humans + AI Agents):** Read **[`Watchmaker_v92_USER_MANUAL.md`](Watchmaker_v92_USER_MANUAL.md)** for the complete plain-English tour, field tips, 39-key API contract, and copy-paste verification pipeline.
 
 **Companion Repositories (Start Here for Compiled v2.3 & Clinical-Research Monitors):**
+- **[Chronostic Astrarium v4 — Helic Edition (`4.0.0rc1`, 4,032 Clocks)](https://github.com/hugstr33s-art/chronostic-astrarium-v4)** — Coupled tetrahedral 4,032-clock Linux CPU release (`helic-field-2`) built directly on unmodified Astrarium v2.3.0 and Watchmaker v9.2.
 - **[Chronostic Astrarium v2.3 (Public Compiled Binaries)](https://github.com/hugstr33s-art/chronostic-astrarium-v2)** — Fast, ready-to-run 84-clock 7-Sphere engine for Linux & Windows (cleanly separated from legacy v1).
-- **[Guardian-Angel v1.0.0 Research Suite](https://github.com/hugstr33s-art/guardian-angel)** — Dedicated biomedical research focus build of Astrarium v2.3.0 (2-Tier Meta-Supervisor, Perinatal/NICU, Night-Watch, Heart-Watch, Breath-Watch, Sepsis-Watch) plus open-source Watchmaker v9.2 subtools *(research prototypes only, not medical devices)*.
+- **[Guardian-Angel v1.1.0 Research Suite](https://github.com/hugstr33s-art/guardian-angel)** — Dedicated biomedical research focus build of Astrarium v2.3.0 (2-Tier Meta-Supervisor, Perinatal/NICU, Night-Watch, Heart-Watch, Breath-Watch, Sepsis-Watch) plus open-source Watchmaker v9.2 subtools *(research prototypes only, not medical devices)*.
 
 ---
 
@@ -118,4 +119,4 @@ print("Unified Compass  :", wm.whole_clock_regime_summary_v92(sd))
 - **Research Prototypes Only:** Watchmaker and its physiological monitors (Night-Watch, Heart-Watch, Guardian-Angel / NICU-Watch) are **open-source mathematical research instruments**, not FDA-cleared or CE-marked medical devices, and must never be used for clinical diagnosis or patient care without formal clinical validation and regulatory approval.
 
 ### Companion Update — Chronostic Astrarium v4 — Helic Edition (`4.0.0rc1`)
-Watchmaker v9.2.0 (`12` clocks) → Astrarium v2.3.0 (`84` clocks) now nests cleanly inside **Chronostic Astrarium v4 — Helic Edition** (`4,032` coupled tetrahedral clocks; `9,072` clocks in the Guardian-Angel `12 + 1` regular grouping), verified live on Linux CPU across PhysioNet BIDMC ICU and industrial SKAB fault benchmarks.
+Watchmaker v9.2.0 (`12` clocks) → Astrarium v2.3.0 (`84` clocks) now nests cleanly inside **[Chronostic Astrarium v4 — Helic Edition](https://github.com/hugstr33s-art/chronostic-astrarium-v4)** (`4,032` coupled tetrahedral clocks; `9,072` clocks in the Guardian-Angel `12 + 1` regular grouping), verified live on Linux CPU across PhysioNet BIDMC ICU and industrial SKAB fault benchmarks.
