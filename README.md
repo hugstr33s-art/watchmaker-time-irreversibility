@@ -116,3 +116,6 @@ print("Unified Compass  :", wm.whole_clock_regime_summary_v92(sd))
 ## Mandatory Scientific & Medical Boundaries
 - **Whole-Clock Operation Only:** Watchmaker functions strictly as one unified clock (8 Faces + 12 Pillars). Do not extract or evaluate individual gears in isolation.
 - **Research Prototypes Only:** Watchmaker and its physiological monitors (Night-Watch, Heart-Watch, Guardian-Angel / NICU-Watch) are **open-source mathematical research instruments**, not FDA-cleared or CE-marked medical devices, and must never be used for clinical diagnosis or patient care without formal clinical validation and regulatory approval.
+
+### Companion Update — Chronostic Astrarium v4 — Helic Edition (`4.0.0rc1`)
+Watchmaker v9.2.0 (`12` clocks) → Astrarium v2.3.0 (`84` clocks) now nests cleanly inside **Chronostic Astrarium v4 — Helic Edition** (`4,032` coupled tetrahedral clocks; `9,072` clocks in the Guardian-Angel `12 + 1` regular grouping), verified live on Linux CPU across PhysioNet BIDMC ICU and industrial SKAB fault benchmarks.
