@@ -9,6 +9,7 @@
 
 **Creators & Credits:** **Christopher Daniel Kelley**, **Soren**, and **Kestrel**.  
 **Full Guide (Humans + AI Agents):** Read **[`Watchmaker_v92_USER_MANUAL.md`](Watchmaker_v92_USER_MANUAL.md)** for the complete plain-English tour, field tips, 39-key API contract, and copy-paste verification pipeline.
+**Repository map:** See **[`REPOSITORY_MAP.md`](REPOSITORY_MAP.md)** for current engine files, compatibility modules, research tools, benchmarks, and legacy versions.
 
 **Companion Repositories (Start Here for Compiled v2.3 & Clinical-Research Monitors):**
 - **[Chronostic Astrarium v4 — Helic Edition (`4.0.0rc1`, 4,032 Clocks)](https://github.com/hugstr33s-art/chronostic-astrarium-v4)** — Coupled tetrahedral 4,032-clock Linux CPU release (`helic-field-2`) built directly on unmodified Astrarium v2.3.0 and Watchmaker v9.2.
